@@ -82,21 +82,11 @@ export function PondHero() {
 
       <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-6 py-5 sm:px-10 sm:py-6">
         <a href="#" className="group flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-200/35 bg-[#0d3325]/85 shadow-md transition-transform duration-300 group-hover:scale-105">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M4 13c2.5-3.5 6.5-5 10.5-3.5 2 .75 3.5 2 5.5 2.5-1.5 1.5-3.5 2.5-5.5 3-4 1-8-.5-10.5-2z"
-                fill="#6ee7b7"
-                fillOpacity="0.9"
-              />
-              <path
-                d="M4 13l-2.5-2.5v5L4 13z"
-                fill="#fb923c"
-                fillOpacity="0.95"
-              />
-              <circle cx="15.5" cy="11.5" r="1" fill="#041813" />
-            </svg>
-          </div>
+          <img
+            src="/images/logo.png"
+            alt="Midhula Farm Hut"
+            className="h-10 w-10 rounded-full border border-emerald-200/35 object-contain shadow-md transition-transform duration-300 group-hover:scale-105"
+          />
           <span className="text-sm font-medium tracking-[0.14em] uppercase text-[#f5f3ea]/90">
             midhula farm hut
           </span>

@@ -70,26 +70,26 @@ export function PondHero() {
       onPointerDown={handlePointerDown}
       className="relative flex h-screen min-h-[640px] w-full select-none items-center justify-center overflow-hidden bg-[#041813]"
     >
-      {/* Layer 1: WebGL deep emerald pond, caustics, light rays & interactive ripples */}
-      <PondWaterWebGL ripplesRef={ripplesRef} pointerNormRef={pointerNormRef} />
+      <PondWaterWebGL
+        ripplesRef={ripplesRef}
+        pointerNormRef={pointerNormRef}
+        startTimeRef={startTimeRef}
+      />
 
-      {/* Layer 2: Depth-layered realistic ornamental fish & floating particles */}
       <PondLifeCanvas
         ripplesRef={ripplesRef}
         pointerNormRef={pointerNormRef}
         startTimeRef={startTimeRef}
       />
 
-      {/* Layer 3: Organic lily pads & blooming aquatic lotus */}
       <PondLilyPads />
 
-      {/* Minimal Murk-inspired Top Bar */}
       <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-6 py-5 sm:px-10 sm:py-6">
         <a href="#" className="group flex items-center gap-3">
           <img
             src="/images/logo.png"
             alt="Midhula Farm Hut"
-            className="h-9 w-9 rounded-full border border-emerald-200/35 object-cover shadow-md transition-transform duration-300 group-hover:scale-105"
+            className="h-10 w-10 rounded-full border border-emerald-200/35 object-contain shadow-md transition-transform duration-300 group-hover:scale-105"
           />
           <span className="text-sm font-medium tracking-[0.14em] uppercase text-[#f5f3ea]/90">
             midhula farm hut
@@ -117,28 +117,25 @@ export function PondHero() {
         <div className="w-9 sm:w-28" aria-hidden="true" />
       </header>
 
-      {/* Giant Centered Cream/Ivory Editorial Serif Headline (Preserved) */}
       <div className="pointer-events-none relative z-10 mx-auto max-w-4xl px-6 text-center">
-        <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-tight text-[#f7f4eb] drop-shadow-[0_6px_28px_rgba(4,20,15,0.7)] sm:text-6xl md:text-7xl">
+        <h1 className="font-serif text-4xl font-normal leading-[1.06] tracking-[-0.015em] text-[#f7f4eb] drop-shadow-[0_6px_28px_rgba(4,20,15,0.7)] sm:text-6xl md:text-7xl">
           A Little World of{" "}
           <span className="italic text-[#e6f4ea]">Aquatic Wonders.</span>
         </h1>
       </div>
 
-      {/* Bottom-left location accent */}
-      <div className="pointer-events-none absolute bottom-6 left-6 z-10 sm:bottom-8 sm:left-10">
-        <p className="font-serif text-lg italic text-[#f5f3ea]/95 sm:text-xl">
-          Nooluvally, Thrissur
+      <div className="pointer-events-none absolute bottom-8 left-16 z-10 sm:bottom-10 sm:left-20">
+        <p className="font-serif text-lg italic tracking-wide text-[#f5f3ea]/95 sm:text-xl">
+          Nooluvally, Thrissur · Kerala
         </p>
-        <p className="text-xs tracking-wide text-emerald-100/75">
-          Ornamental fish farm in Kerala.
+        <p className="mt-0.5 text-xs tracking-wide text-emerald-100/75">
+          Ornamental guppies, platies &amp; aquatic life.
         </p>
       </div>
 
-      {/* Bottom-right subtle hint + scroll-down cue */}
       <div className="pointer-events-auto absolute right-6 bottom-6 z-10 flex items-center gap-4 sm:right-10 sm:bottom-8">
         <span className="hidden text-[11px] tracking-wide text-emerald-100/65 md:inline">
-          Move or click to ripple · Double-click to make fish leap
+          Touch the water to ripple · Double-tap to leap
         </span>
         <button
           type="button"

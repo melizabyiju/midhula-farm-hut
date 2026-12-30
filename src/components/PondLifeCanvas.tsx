@@ -13,7 +13,7 @@ interface OrnamentalFish {
   speed: number;
   baseSpeed: number;
   size: number;
-  depth: number; // 0.55 (deep) to 1.0 (surface)
+  depth: number;
   species: Species;
   phase: number;
   phaseSpeed: number;
@@ -45,10 +45,8 @@ interface PondLifeCanvasProps {
   startTimeRef: React.MutableRefObject<number>;
 }
 
-// Inspired by the uploaded Rainbow/Mosaic Cobra Guppy & vibrant platies
 const GUPPY_PALETTES = [
   {
-    // Rainbow Mosaic Cobra Guppy (matches uploaded reference)
     bodyColor: "#0ea5e9",
     midColor: "#2dd4bf",
     bellyColor: "#e0f2fe",
@@ -57,7 +55,6 @@ const GUPPY_PALETTES = [
     spotColor: "#1e1b18",
   },
   {
-    // Blue Grass / Iridescent Guppy
     bodyColor: "#38bdf8",
     midColor: "#818cf8",
     bellyColor: "#e0e7ff",
@@ -66,7 +63,6 @@ const GUPPY_PALETTES = [
     spotColor: "#0f172a",
   },
   {
-    // Red-Tail Cobra Guppy
     bodyColor: "#14b8a6",
     midColor: "#38bdf8",
     bellyColor: "#ccfbf1",
@@ -75,7 +71,6 @@ const GUPPY_PALETTES = [
     spotColor: "#271313",
   },
   {
-    // Golden Sunset Guppy
     bodyColor: "#f59e0b",
     midColor: "#fbbf24",
     bellyColor: "#fef3c7",
@@ -135,8 +130,9 @@ export function PondLifeCanvas({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
+    const parent = canvas.parentElement;
+    let width = parent?.clientWidth || window.innerWidth;
+    let height = parent?.clientHeight || window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
@@ -165,7 +161,6 @@ export function PondLifeCanvas({
       if (list.length > 12) list.pop();
     };
 
-    // One large, realistic hero ornamental guppy (Murk-style focal swimmer)
     const heroFish: OrnamentalFish = {
       x: width * 0.55,
       y: height * 0.58,
@@ -177,7 +172,7 @@ export function PondLifeCanvas({
       depth: 1.0,
       species: "hero-guppy",
       phase: 0,
-      phaseSpeed: 0.1,
+      phaseSpeed: 0.095,
       leapProgress: 0,
       wanderTimer: 3.2,
       ...GUPPY_PALETTES[0],
@@ -193,7 +188,7 @@ export function PondLifeCanvas({
           species === "guppy"
             ? GUPPY_PALETTES[i % GUPPY_PALETTES.length]
             : PLATY_PALETTES[i % PLATY_PALETTES.length];
-        const depth = isDeep ? rand(0.55, 0.72) : rand(0.84, 0.96);
+        const depth = isDeep ? rand(0.6, 0.75) : rand(0.86, 0.98);
         const baseSpeed = isDeep ? rand(0.42, 0.65) : rand(0.68, 1.05);
 
         return {
@@ -203,13 +198,13 @@ export function PondLifeCanvas({
           targetAngle: rand(-Math.PI, Math.PI),
           speed: baseSpeed,
           baseSpeed,
-          size: (species === "guppy" ? rand(18, 25) : rand(20, 27)) * depth,
+          size: (species === "guppy" ? rand(18, 24) : rand(20, 26)) * depth,
           depth,
           species,
           phase: rand(0, Math.PI * 2),
-          phaseSpeed: rand(0.11, 0.16),
+          phaseSpeed: rand(0.1, 0.145),
           leapProgress: 0,
-          wanderTimer: rand(1.5, 4.5),
+          wanderTimer: rand(1.8, 4.6),
           ...palette,
         };
       }
@@ -261,221 +256,388 @@ export function PondLifeCanvas({
       }
     };
 
+    let lastCursorRippleTime = 0;
+    let lastCursorX = -9999;
+    let lastCursorY = -9999;
+
+    const handleCursorMove = (clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (x < 0 || y < 0 || x > width || y > height) return;
+
+      const now = performance.now();
+      const dist = Math.hypot(x - lastCursorX, y - lastCursorY);
+      if (now - lastCursorRippleTime > 45 && dist > 6) {
+        lastCursorRippleTime = now;
+        lastCursorX = x;
+        lastCursorY = y;
+        pushRipple(x, y, 0.48);
+      }
+    };
+
+    const onWindowPointerMove = (e: PointerEvent) => {
+      handleCursorMove(e.clientX, e.clientY);
+    };
+    const onWindowMouseMove = (e: MouseEvent) => {
+      handleCursorMove(e.clientX, e.clientY);
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+    window.addEventListener("mousemove", onWindowMouseMove, { passive: true });
     window.addEventListener("dblclick", handleDoubleClick);
 
-    const drawFish = (f: OrnamentalFish) => {
-      const s = f.size;
+    const guppyImg = new Image();
+    guppyImg.src = "/images/fish-guppy.png";
+    const platyImg = new Image();
+    platyImg.src = "/images/fish-platy.png";
+
+    const drawSpriteFish = (
+      f: OrnamentalFish,
+      s: number,
+      isShadow: boolean
+    ) => {
+      const isPlaty = f.species === "platy";
+      const sprite = isPlaty ? platyImg : guppyImg;
+      if (!sprite.complete || sprite.naturalWidth === 0) return false;
+
+      // Both fish-guppy.png and fish-platy.png are oriented head-UP (y=0) to tail-DOWN (y=naturalHeight).
+      // Rotate +90deg so the head faces +X (exact match with f.angle swimming direction).
+      ctx.save();
+      ctx.rotate(Math.PI * 0.5);
+
+      const strips = 12;
+      const h = s * 2.55; // head-to-tail length
+      const w = h * (sprite.naturalWidth / sprite.naturalHeight);
+      const sh = sprite.naturalHeight / strips;
+      const dh = h / strips;
+      const bendAmp = w * (isPlaty ? 0.1 : 0.14);
+
+      for (let i = 0; i < strips; i++) {
+        // i = 0 is head (top), i = strips - 1 is tail (bottom)
+        const tFromHead = i / (strips - 1);
+        const bend =
+          Math.sin(f.phase - i * 0.35) * bendAmp * (tFromHead * tFromHead);
+        const sy = i * sh;
+        const dy = -h * 0.5 + i * dh;
+
+        if (isShadow) {
+          ctx.fillStyle = "rgba(1, 14, 10, 0.32)";
+          ctx.beginPath();
+          ctx.ellipse(
+            bend,
+            dy + dh * 0.5,
+            w * 0.2 * (1 - tFromHead * 0.28),
+            dh * 0.72,
+            0,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        } else {
+          ctx.drawImage(
+            sprite,
+            0,
+            sy,
+            sprite.naturalWidth,
+            sh + 0.8,
+            -w * 0.5 + bend,
+            dy,
+            w,
+            dh + 0.8
+          );
+        }
+      }
+
+      ctx.restore();
+      return true;
+    };
+
+    const drawFishShape = (
+      f: OrnamentalFish,
+      s: number,
+      isShadow: boolean
+    ) => {
       const isHero = f.species === "hero-guppy";
       const isPlaty = f.species === "platy";
-      const wag1 = Math.sin(f.phase) * 0.16;
-      const wag2 = Math.sin(f.phase - 0.75) * 0.28;
-      const tailWag = Math.sin(f.phase - 1.35) * 0.42;
-      const leapScale =
-        f.leapProgress > 0 ? 1 + Math.sin(f.leapProgress * Math.PI) * 0.42 : 1;
+      const bodyW = isPlaty ? s * 0.34 : isHero ? s * 0.25 : s * 0.24;
+      const wag1 = Math.sin(f.phase) * (isPlaty ? 0.14 : 0.2);
+      const wag2 = Math.sin(f.phase - 0.85) * (isPlaty ? 0.24 : 0.36);
+      const wag3 = Math.sin(f.phase - 1.5) * (isPlaty ? 0.3 : 0.48);
+      const finFlutter = Math.sin(f.phase * 1.15) * 0.14;
 
+      if (isShadow) {
+        ctx.fillStyle = "rgba(1, 14, 10, 0.36)";
+        // Shadow tail
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.34, wag1 * s * 0.12);
+        ctx.quadraticCurveTo(
+          -s * 0.72,
+          -bodyW * 0.95 + wag2 * s * 0.2,
+          -s * (isPlaty ? 0.82 : 1.05),
+          -bodyW * (isPlaty ? 0.65 : 1.05) + wag3 * s * 0.22
+        );
+        ctx.quadraticCurveTo(
+          -s * 0.78,
+          wag3 * s * 0.22,
+          -s * (isPlaty ? 0.82 : 1.05),
+          bodyW * (isPlaty ? 0.65 : 1.05) + wag3 * s * 0.22
+        );
+        ctx.quadraticCurveTo(
+          -s * 0.72,
+          bodyW * 0.95 + wag2 * s * 0.2,
+          -s * 0.34,
+          wag1 * s * 0.12
+        );
+        ctx.closePath();
+        ctx.fill();
+
+        // Shadow body
+        ctx.beginPath();
+        ctx.moveTo(s * 0.72, 0);
+        ctx.bezierCurveTo(
+          s * 0.48,
+          -bodyW,
+          0,
+          -bodyW * 0.95 + wag1 * s * 0.16,
+          -s * 0.44,
+          wag2 * s * 0.12
+        );
+        ctx.bezierCurveTo(
+          0,
+          bodyW * 0.95 + wag1 * s * 0.16,
+          s * 0.48,
+          bodyW,
+          s * 0.72,
+          0
+        );
+        ctx.closePath();
+        ctx.fill();
+        return;
+      }
+
+      // Pectoral fins (solid, vibrant accents)
+      const pecColor = isPlaty ? f.tailColorA : f.bellyColor;
       ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.angle);
-      ctx.scale(leapScale, leapScale);
-
-      ctx.globalAlpha = f.depth < 0.75 ? 0.56 : 0.96;
-
-      // Soft pond-floor shadow offset by depth
-      const shadowOffset = (1.25 - f.depth * 0.45) * (isHero ? 22 : 14);
-      ctx.save();
-      ctx.translate(shadowOffset * 0.75, shadowOffset);
-      ctx.fillStyle = "rgba(1, 12, 8, 0.36)";
+      ctx.fillStyle = pecColor;
+      ctx.globalAlpha = 1.0;
+      // Top pectoral fin
       ctx.beginPath();
-      ctx.ellipse(-s * 0.15, 0, s * 1.05, s * 0.28, 0, 0, Math.PI * 2);
+      ctx.moveTo(s * 0.22, -bodyW * 0.62);
+      ctx.quadraticCurveTo(
+        s * 0.08,
+        -bodyW * 1.48 - finFlutter * s * 0.28,
+        -s * 0.14,
+        -bodyW * 1.2 - finFlutter * s * 0.18
+      );
+      ctx.quadraticCurveTo(-s * 0.06, -bodyW * 0.68, s * 0.08, -bodyW * 0.48);
+      ctx.closePath();
+      ctx.fill();
+      // Bottom pectoral fin
+      ctx.beginPath();
+      ctx.moveTo(s * 0.22, bodyW * 0.62);
+      ctx.quadraticCurveTo(
+        s * 0.08,
+        bodyW * 1.48 + finFlutter * s * 0.28,
+        -s * 0.14,
+        bodyW * 1.2 + finFlutter * s * 0.18
+      );
+      ctx.quadraticCurveTo(-s * 0.06, bodyW * 0.68, s * 0.08, bodyW * 0.48);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
 
-      // Translucent feathered pectoral fins
-      const finFlutter = Math.sin(f.phase * 1.3) * 0.24;
-      const drawPectoral = (side: -1 | 1) => {
-        ctx.save();
-        ctx.translate(s * 0.18, side * s * 0.2);
-        ctx.rotate(side * (0.58 - finFlutter));
-        const pGrad = ctx.createLinearGradient(0, 0, 0, side * s * 0.42);
-        pGrad.addColorStop(0, "rgba(186, 230, 253, 0.45)");
-        pGrad.addColorStop(1, "rgba(255, 255, 255, 0.08)");
-        ctx.fillStyle = pGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(s * 0.16, side * s * 0.22, s * 0.04, side * s * 0.42);
-        ctx.quadraticCurveTo(-s * 0.1, side * s * 0.24, 0, 0);
-        ctx.fill();
-        ctx.restore();
-      };
-      drawPectoral(-1);
-      drawPectoral(1);
-
-      // Flowing tail fin (translucent white-tipped koi tail for hero, spotted fan for guppies)
-      ctx.save();
-      ctx.translate(-s * 0.56, wag2 * s * 0.22);
-      ctx.rotate(tailWag);
-
-      const tailLen = isHero ? s * 0.92 : isPlaty ? s * 0.78 : s * 1.28;
-      const tailSpread = isHero ? s * 0.52 : isPlaty ? s * 0.42 : s * 0.68;
-
-      const tailGrad = ctx.createLinearGradient(-tailLen, 0, 0, 0);
-      if (isHero) {
-        tailGrad.addColorStop(0, "rgba(245, 239, 230, 0.78)");
-        tailGrad.addColorStop(0.55, "rgba(224, 122, 47, 0.85)");
-        tailGrad.addColorStop(1, "#b84a14");
-      } else {
-        tailGrad.addColorStop(0, f.tailColorB);
-        tailGrad.addColorStop(0.55, f.tailColorA);
-        tailGrad.addColorStop(1, f.bodyColor);
-      }
+      // Tail (broad vibrant fan tail for guppy, rounded crescent for platy)
+      const tailLen = isPlaty ? s * 0.86 : isHero ? s * 1.18 : s * 1.08;
+      const tailSpread = isPlaty ? bodyW * 0.85 : isHero ? bodyW * 1.55 : bodyW * 1.38;
+      const tailGrad = ctx.createLinearGradient(
+        -s * 0.34,
+        0,
+        -tailLen,
+        wag3 * s * 0.24
+      );
+      tailGrad.addColorStop(0, f.bodyColor);
+      tailGrad.addColorStop(0.45, f.tailColorA);
+      tailGrad.addColorStop(1, f.tailColorB);
 
       ctx.fillStyle = tailGrad;
       ctx.beginPath();
-      if (isHero) {
-        // Forked, flowing top-down koi/goldfish tail
-        ctx.moveTo(0, -s * 0.08);
-        ctx.quadraticCurveTo(-tailLen * 0.6, -tailSpread * 0.95, -tailLen, -tailSpread * 0.65);
-        ctx.quadraticCurveTo(-tailLen * 0.65, 0, -tailLen, tailSpread * 0.65);
-        ctx.quadraticCurveTo(-tailLen * 0.6, tailSpread * 0.95, 0, s * 0.08);
-      } else if (!isPlaty) {
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(
-          -tailLen * 0.38,
-          -tailSpread * 0.82,
-          -tailLen * 0.9,
-          -tailSpread,
-          -tailLen,
-          -tailSpread * 0.55
-        );
-        ctx.quadraticCurveTo(-tailLen * 1.08, 0, -tailLen, tailSpread * 0.55);
-        ctx.bezierCurveTo(
-          -tailLen * 0.9,
-          tailSpread,
-          -tailLen * 0.38,
-          tailSpread * 0.82,
-          0,
-          0
-        );
-      } else {
-        ctx.moveTo(0, -s * 0.12);
-        ctx.quadraticCurveTo(-tailLen * 0.92, -tailSpread, -tailLen, 0);
-        ctx.quadraticCurveTo(-tailLen * 0.92, tailSpread, 0, s * 0.12);
-      }
+      ctx.moveTo(-s * 0.3, wag1 * s * 0.1);
+      ctx.quadraticCurveTo(
+        -s * 0.68,
+        -tailSpread * 0.82 + wag2 * s * 0.2,
+        -tailLen,
+        -tailSpread + wag3 * s * 0.24
+      );
+      ctx.quadraticCurveTo(
+        -tailLen * 0.88,
+        wag3 * s * 0.24,
+        -tailLen,
+        tailSpread + wag3 * s * 0.24
+      );
+      ctx.quadraticCurveTo(
+        -s * 0.68,
+        tailSpread * 0.82 + wag2 * s * 0.2,
+        -s * 0.3,
+        wag1 * s * 0.1
+      );
       ctx.closePath();
       ctx.fill();
 
-      // Delicate radial fin rays
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
-      ctx.lineWidth = isHero ? 1.0 : 0.65;
-      ctx.beginPath();
-      for (let r = -2; r <= 2; r++) {
-        ctx.moveTo(-s * 0.08, 0);
-        ctx.lineTo(-tailLen * 0.88, r * tailSpread * 0.22);
+      // Subtle tail fin rays
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = isHero ? 1.1 : 0.7;
+      for (const r of [-0.55, -0.2, 0.2, 0.55]) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.34, wag1 * s * 0.1);
+        ctx.quadraticCurveTo(
+          -s * 0.66,
+          r * tailSpread * 0.75 + wag2 * s * 0.18,
+          -tailLen * 0.94,
+          r * tailSpread + wag3 * s * 0.23
+        );
+        ctx.stroke();
       }
-      ctx.stroke();
 
-      // Mosaic / leopard spots on guppy tail (matching uploaded guppy reference)
-      if (!isPlaty) {
-        ctx.fillStyle = f.spotColor;
-        ctx.globalAlpha *= 0.68;
-        const spots = isHero ? 14 : 7;
-        for (let i = 0; i < spots; i++) {
-          const t = (i + 1) / (spots + 1);
-          const sx = -tailLen * (0.28 + t * 0.58);
-          const sy = Math.sin(i * 2.3) * tailSpread * (0.22 + t * 0.45);
-          ctx.beginPath();
-          ctx.arc(sx, sy, isHero ? s * 0.032 : s * 0.038, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-
-      // Multi-segment sculpted body with S-curve undulation
-      const bodyW = isHero ? s * 0.27 : isPlaty ? s * 0.31 : s * 0.23;
-      const bodyGrad = ctx.createLinearGradient(-s * 0.6, -bodyW, s * 0.7, bodyW);
-      if (isHero) {
-        // Copper-orange & cream-white koi/goldfish coloration (Murk reference)
-        bodyGrad.addColorStop(0, "#9a3b10");
-        bodyGrad.addColorStop(0.32, "#c85a1c");
-        bodyGrad.addColorStop(0.68, "#e07a2f");
-        bodyGrad.addColorStop(1, "#b84a14");
-      } else {
-        bodyGrad.addColorStop(0, f.tailColorA);
-        bodyGrad.addColorStop(0.32, f.bodyColor);
-        bodyGrad.addColorStop(0.68, f.midColor);
-        bodyGrad.addColorStop(1, f.bellyColor);
-      }
+      // Main solid body with vibrant dorsal-to-tail gradient
+      const bodyGrad = ctx.createLinearGradient(
+        s * 0.74,
+        -bodyW,
+        -s * 0.45,
+        bodyW
+      );
+      bodyGrad.addColorStop(0, f.bodyColor);
+      bodyGrad.addColorStop(0.55, f.midColor);
+      bodyGrad.addColorStop(1, f.tailColorA);
 
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.moveTo(s * 0.7, 0);
+      ctx.moveTo(s * 0.72, 0);
       ctx.bezierCurveTo(
-        s * 0.48,
-        -bodyW,
-        0,
-        -bodyW * 0.92 + wag1 * s * 0.16,
-        -s * 0.6,
-        wag2 * s * 0.22
+        s * 0.52,
+        -bodyW * 1.05,
+        -s * 0.02,
+        -bodyW * 0.95 + wag1 * s * 0.16,
+        -s * 0.44,
+        wag2 * s * 0.12
       );
       ctx.bezierCurveTo(
-        0,
-        bodyW * 0.92 + wag1 * s * 0.16,
-        s * 0.48,
-        bodyW,
-        s * 0.7,
+        -s * 0.02,
+        bodyW * 0.95 + wag1 * s * 0.16,
+        s * 0.52,
+        bodyW * 1.05,
+        s * 0.72,
         0
       );
       ctx.closePath();
       ctx.fill();
 
-      // Organic cream-white dappled patches on hero koi
-      if (isHero) {
-        ctx.save();
-        ctx.fillStyle = "rgba(245, 239, 230, 0.85)";
+      // Subtle belly highlight sheen
+      const sheenGrad = ctx.createLinearGradient(s * 0.5, -bodyW * 0.6, s * 0.1, bodyW * 0.4);
+      sheenGrad.addColorStop(0, "rgba(255,255,255,0.42)");
+      sheenGrad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sheenGrad;
+      ctx.beginPath();
+      ctx.ellipse(s * 0.16, -bodyW * 0.18, s * 0.34, bodyW * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle scale arcs for realistic texture
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = isHero ? 0.9 : 0.6;
+      const scaleRows = isHero ? 4 : 3;
+      for (let row = 0; row < scaleRows; row++) {
+        const sx = s * (0.28 - row * 0.16);
+        const syOff = wag1 * s * 0.06 * row;
         ctx.beginPath();
-        ctx.ellipse(-s * 0.12, -bodyW * 0.15 + wag1 * s * 0.08, s * 0.18, bodyW * 0.48, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(-s * 0.42, wag2 * s * 0.15, s * 0.1, bodyW * 0.35, -0.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.arc(sx, syOff, bodyW * 0.45, Math.PI * 0.62, Math.PI * 1.38);
+        ctx.stroke();
       }
 
-      // Iridescent dorsal ridge highlight
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
-      ctx.lineWidth = isHero ? 1.8 : 1.0;
-      ctx.beginPath();
-      ctx.moveTo(s * 0.45, -bodyW * 0.28);
-      ctx.quadraticCurveTo(0, -bodyW * 0.42 + wag1 * s * 0.1, -s * 0.38, wag2 * s * 0.14);
-      ctx.stroke();
+      // Characteristic species markings
+      if (isHero || !isPlaty) {
+        ctx.fillStyle = f.spotColor;
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.14, -bodyW * 0.2 + wag1 * s * 0.08, s * 0.075, bodyW * 0.22, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.28, bodyW * 0.15 + wag1 * s * 0.1, s * 0.055, bodyW * 0.16, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Platy dark tail-base crescent
+        ctx.fillStyle = f.spotColor;
+        ctx.beginPath();
+        ctx.ellipse(-s * 0.28, wag1 * s * 0.08, s * 0.07, bodyW * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Undulating dorsal fin
+      // Dorsal fin ridge flowing with body bend
       ctx.save();
       ctx.fillStyle = f.tailColorA;
-      ctx.globalAlpha *= 0.78;
+      ctx.globalAlpha = 1.0;
       ctx.beginPath();
-      ctx.moveTo(s * 0.1, wag1 * s * 0.08);
-      ctx.quadraticCurveTo(-s * 0.18, -bodyW * 0.8 + wag2 * s * 0.2, -s * 0.38, wag2 * s * 0.18);
-      ctx.quadraticCurveTo(-s * 0.12, wag1 * s * 0.1, s * 0.1, wag1 * s * 0.08);
+      ctx.moveTo(s * 0.12, wag1 * s * 0.06);
+      ctx.quadraticCurveTo(
+        -s * 0.14,
+        -bodyW * 0.72 + wag2 * s * 0.18,
+        -s * 0.36,
+        wag2 * s * 0.16
+      );
+      ctx.quadraticCurveTo(
+        -s * 0.1,
+        wag1 * s * 0.08,
+        s * 0.12,
+        wag1 * s * 0.06
+      );
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
 
-      // Realistic eyes with iris & specular catchlight
-      const eyeX = s * 0.5;
+      // Glossy top-down eyes with subtle rim and catchlight
+      const eyeX = s * 0.52;
       const eyeY = bodyW * 0.44;
-      const eyeR = isHero ? s * 0.068 : s * 0.072;
-      ctx.fillStyle = "#090d0b";
-      ctx.beginPath();
-      ctx.arc(eyeX, -eyeY, eyeR, 0, Math.PI * 2);
-      ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
-      ctx.fill();
+      const eyeR = isHero ? s * 0.068 : s * 0.076;
+      for (const side of [-1, 1]) {
+        const ey = side * eyeY;
+        ctx.fillStyle = "#0b1110";
+        ctx.beginPath();
+        ctx.arc(eyeX, ey, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.beginPath();
+        ctx.arc(eyeX + eyeR * 0.28, ey - side * eyeR * 0.22, eyeR * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
 
-      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.beginPath();
-      ctx.arc(eyeX + eyeR * 0.25, -eyeY - eyeR * 0.2, eyeR * 0.34, 0, Math.PI * 2);
-      ctx.arc(eyeX + eyeR * 0.25, eyeY - eyeR * 0.2, eyeR * 0.34, 0, Math.PI * 2);
-      ctx.fill();
+    const drawFish = (f: OrnamentalFish) => {
+      const s = f.species === "hero-guppy" ? f.size * 1.45 : f.size * 1.1;
+      const leapScale =
+        f.leapProgress > 0 ? 1 + Math.sin(f.leapProgress * Math.PI) * 0.38 : 1;
+      const leapLift =
+        f.leapProgress > 0 ? Math.sin(f.leapProgress * Math.PI) * 14 : 0;
 
+      // Soft, tightly aligned shadow directly beneath each fish (no shift)
+      ctx.save();
+      ctx.translate(f.x + 2 + leapLift * 0.35, f.y + 5 + leapLift * 0.55);
+      ctx.rotate(f.angle);
+      ctx.scale(leapScale, leapScale);
+      ctx.globalAlpha = 0.78;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = "rgba(1, 12, 8, 0.42)";
+      if (!drawSpriteFish(f, s, true)) {
+        drawFishShape(f, f.species === "hero-guppy" ? f.size * 1.15 : f.size, true);
+      }
+      ctx.restore();
+
+      // Solid, full-opacity realistic fish facing its exact swimming direction
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.angle);
+      ctx.scale(leapScale, leapScale);
+      ctx.globalAlpha = 1.0;
+      if (!drawSpriteFish(f, s, false)) {
+        drawFishShape(f, f.species === "hero-guppy" ? f.size * 1.15 : f.size, false);
+      }
       ctx.restore();
     };
 
@@ -523,29 +685,46 @@ export function PondLifeCanvas({
       for (const f of fishes) {
         f.wanderTimer -= dt;
         if (f.wanderTimer <= 0) {
-          f.targetAngle = f.angle + rand(-1.05, 1.05);
-          f.wanderTimer = f.species === "hero-guppy" ? rand(2.4, 5.2) : rand(1.6, 4.2);
+          f.targetAngle = normalizeAngle(f.angle + rand(-0.95, 0.95));
+          f.wanderTimer =
+            f.species === "hero-guppy" ? rand(2.6, 5.2) : rand(1.8, 4.4);
         }
 
-        const margin = f.species === "hero-guppy" ? 110 : 70;
-        if (f.x < margin) f.targetAngle = rand(-0.6, 0.6);
-        else if (f.x > width - margin) f.targetAngle = Math.PI + rand(-0.6, 0.6);
-        if (f.y < margin) f.targetAngle = Math.PI * 0.5 + rand(-0.6, 0.6);
+        const margin = f.species === "hero-guppy" ? 115 : 75;
+        if (f.x < margin) f.targetAngle = rand(-0.55, 0.55);
+        else if (f.x > width - margin) f.targetAngle = Math.PI + rand(-0.55, 0.55);
+        if (f.y < margin) f.targetAngle = Math.PI * 0.5 + rand(-0.55, 0.55);
         else if (f.y > height - margin)
-          f.targetAngle = -Math.PI * 0.5 + rand(-0.6, 0.6);
+          f.targetAngle = -Math.PI * 0.5 + rand(-0.55, 0.55);
 
+        // Smooth elliptical repulsion zone around central headline
+        const hCx = width * 0.5;
+        const hCy = height * 0.5;
+        const hRx = Math.min(width * 0.34, 340);
+        const hRy = Math.min(height * 0.18, 120);
+        const ex = (f.x - hCx) / hRx;
+        const ey = (f.y - hCy) / hRy;
+        const ellDist = Math.hypot(ex, ey);
+        if (ellDist < 1.15 && ellDist > 0.001) {
+          const awayAngle = Math.atan2(f.y - hCy, f.x - hCx);
+          const steer = normalizeAngle(awayAngle - f.targetAngle);
+          f.targetAngle = normalizeAngle(f.targetAngle + steer * 0.14);
+        }
+
+        // Gentle cursor avoidance
         const dx = ptrX - f.x;
         const dy = ptrY - f.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 145 && dist > 1) {
           f.targetAngle = Math.atan2(-dy, -dx);
-          f.speed = f.baseSpeed * 1.6;
+          f.speed = f.baseSpeed * 1.55;
         } else {
           f.speed += (f.baseSpeed - f.speed) * 0.04;
         }
 
+        // Smooth, fluid turning matching the earlier swimming feel
         const diff = normalizeAngle(f.targetAngle - f.angle);
-        f.angle = normalizeAngle(f.angle + diff * 0.042);
+        f.angle = normalizeAngle(f.angle + diff * 0.045);
 
         f.x += Math.cos(f.angle) * f.speed * (dt * 60);
         f.y += Math.sin(f.angle) * f.speed * (dt * 60);
@@ -570,6 +749,8 @@ export function PondLifeCanvas({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("mousemove", onWindowMouseMove);
       window.removeEventListener("dblclick", handleDoubleClick);
     };
   }, [ripplesRef, pointerNormRef, startTimeRef]);

@@ -10,13 +10,18 @@ interface OrnamentalFish {
   y: number;
   angle: number;
   targetAngle: number;
+  turnRate: number;
   speed: number;
   baseSpeed: number;
+  targetSpeedMult: number;
   size: number;
   depth: number;
   species: Species;
   phase: number;
   phaseSpeed: number;
+  rhythmPhase: number;
+  rhythmSpeed: number;
+  rhythmTimer: number;
   leapProgress: number;
   wanderTimer: number;
   bodyColor: string;
@@ -166,15 +171,20 @@ export function PondLifeCanvas({
       y: height * 0.58,
       angle: -0.4,
       targetAngle: -0.4,
-      speed: 0.72,
-      baseSpeed: 0.72,
+      turnRate: 0,
+      speed: 0.9,
+      baseSpeed: 0.92,
+      targetSpeedMult: 1.0,
       size: width < 640 ? 40 : 54,
       depth: 1.0,
       species: "hero-guppy",
       phase: 0,
-      phaseSpeed: 0.095,
+      phaseSpeed: 0.145,
+      rhythmPhase: rand(0, Math.PI * 2),
+      rhythmSpeed: 0.72,
+      rhythmTimer: rand(2.4, 4.5),
       leapProgress: 0,
-      wanderTimer: 3.2,
+      wanderTimer: 2.8,
       ...GUPPY_PALETTES[0],
     };
 
@@ -189,22 +199,27 @@ export function PondLifeCanvas({
             ? GUPPY_PALETTES[i % GUPPY_PALETTES.length]
             : PLATY_PALETTES[i % PLATY_PALETTES.length];
         const depth = isDeep ? rand(0.6, 0.75) : rand(0.86, 0.98);
-        const baseSpeed = isDeep ? rand(0.42, 0.65) : rand(0.68, 1.05);
+        const baseSpeed = isDeep ? rand(0.55, 0.82) : rand(0.82, 1.25);
 
         return {
           x: rand(width * 0.1, width * 0.9),
           y: rand(height * 0.12, height * 0.88),
           angle: rand(-Math.PI, Math.PI),
           targetAngle: rand(-Math.PI, Math.PI),
+          turnRate: 0,
           speed: baseSpeed,
           baseSpeed,
+          targetSpeedMult: rand(0.85, 1.18),
           size: (species === "guppy" ? rand(18, 24) : rand(20, 26)) * depth,
           depth,
           species,
           phase: rand(0, Math.PI * 2),
-          phaseSpeed: rand(0.1, 0.145),
+          phaseSpeed: rand(0.145, 0.2),
+          rhythmPhase: rand(0, Math.PI * 2),
+          rhythmSpeed: rand(0.65, 1.15),
+          rhythmTimer: rand(1.6, 4.2),
           leapProgress: 0,
-          wanderTimer: rand(1.8, 4.6),
+          wanderTimer: rand(1.8, 4.2),
           ...palette,
         };
       }
@@ -306,48 +321,155 @@ export function PondLifeCanvas({
       ctx.save();
       ctx.rotate(Math.PI * 0.5);
 
-      const strips = 12;
+      const strips = 28;
       const h = s * 2.55; // head-to-tail length
       const w = h * (sprite.naturalWidth / sprite.naturalHeight);
       const sh = sprite.naturalHeight / strips;
       const dh = h / strips;
-      const bendAmp = w * (isPlaty ? 0.1 : 0.14);
+      const effort = Math.min(Math.max(f.speed / Math.max(f.baseSpeed, 0.2), 0.72), 1.9);
+      const bendAmp = w * (isPlaty ? 0.16 : 0.22) * (0.85 + effort * 0.22);
+      const turnBias = Math.max(-1, Math.min(1, f.turnRate * 14));
 
-      for (let i = 0; i < strips; i++) {
-        // i = 0 is head (top), i = strips - 1 is tail (bottom)
-        const tFromHead = i / (strips - 1);
-        const bend =
-          Math.sin(f.phase - i * 0.35) * bendAmp * (tFromHead * tFromHead);
-        const sy = i * sh;
-        const dy = -h * 0.5 + i * dh;
+      const getBend = (tFromHead: number) => {
+        // Subcarangiform / carangiform travelling wave + turn-coupled spine curvature
+        const headLead = Math.sin(f.phase + 0.5) * w * 0.018 * (1 - tFromHead);
+        const waveEnv = 0.08 + 0.92 * Math.pow(tFromHead, 1.55);
+        const wave = Math.sin(f.phase - tFromHead * 4.2) * bendAmp * waveEnv;
+        const turnCurve = -turnBias * w * 0.16 * (tFromHead * tFromHead);
+        return headLead + wave + turnCurve;
+      };
 
-        if (isShadow) {
-          ctx.fillStyle = "rgba(1, 14, 10, 0.32)";
+      if (isShadow) {
+        for (let i = 0; i < strips; i++) {
+          const tFromHead = i / (strips - 1);
+          const bend = getBend(tFromHead);
+          const dy = -h * 0.5 + i * dh;
+          ctx.fillStyle = "rgba(1, 14, 10, 0.34)";
           ctx.beginPath();
           ctx.ellipse(
             bend,
             dy + dh * 0.5,
-            w * 0.2 * (1 - tFromHead * 0.28),
-            dh * 0.72,
+            w * 0.19 * (1 - tFromHead * 0.24),
+            dh * 0.85,
             0,
             0,
             Math.PI * 2
           );
           ctx.fill();
-        } else {
-          ctx.drawImage(
-            sprite,
-            0,
-            sy,
-            sprite.naturalWidth,
-            sh + 0.8,
-            -w * 0.5 + bend,
-            dy,
-            w,
-            dh + 0.8
-          );
+        }
+        ctx.restore();
+        return true;
+      }
+
+      // Solid opaque backing silhouette along the exact same spine curve to eliminate
+      // transparent/ghost-like holes in the PNG sprites while keeping all details intact.
+      const backColor = isPlaty ? "#9a3412" : "#0c4a6e";
+      ctx.save();
+      ctx.globalAlpha = 0.96;
+      ctx.fillStyle = backColor;
+      for (let i = 1; i < strips - 4; i++) {
+        const tFromHead = i / (strips - 1);
+        const bend = getBend(tFromHead);
+        const dy = -h * 0.5 + i * dh;
+        const bodyRadius =
+          isPlaty
+            ? w * 0.155 * Math.sin(Math.pow(tFromHead, 0.82) * Math.PI)
+            : w * 0.115 * Math.sin(Math.pow(tFromHead, 0.78) * Math.PI);
+        if (bodyRadius > 0.5) {
+          ctx.beginPath();
+          ctx.ellipse(bend, dy + dh * 0.5, bodyRadius, dh * 0.95, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
+      ctx.restore();
+
+      // Solidify sprite opacity and richness while preserving original colors & details
+      ctx.save();
+      ctx.globalAlpha = 1.0;
+      ctx.filter = "saturate(1.22) contrast(1.12)";
+      const paddlePhase = f.phase * 1.15;
+      const paddleStroke = Math.sin(paddlePhase);
+      const paddleSweep = Math.cos(paddlePhase);
+      const leftFinDrive = Math.max(0.45, 1 - turnBias * 0.55);
+      const rightFinDrive = Math.max(0.45, 1 + turnBias * 0.55);
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < strips; i++) {
+          const tFromHead = i / (strips - 1);
+          const bend = getBend(tFromHead);
+          const sy = i * sh;
+          const dy = -h * 0.5 + i * dh;
+
+          // Natural pectoral fin rowing/sculling & asymmetric steering around shoulders
+          if (tFromHead > 0.16 && tFromHead < 0.44) {
+            const bandPos = (tFromHead - 0.16) / (0.44 - 0.16);
+            const bandWeight = Math.sin(bandPos * Math.PI);
+            const halfSW = sprite.naturalWidth * 0.5;
+            const halfW = w * 0.5;
+
+            // Keep center core body solid and seamlessly connected
+            const coreFrac = 0.22;
+            const coreSW = sprite.naturalWidth * coreFrac;
+            const coreW = w * coreFrac;
+            ctx.drawImage(
+              sprite,
+              halfSW - coreSW * 0.5,
+              sy,
+              coreSW,
+              sh + 1.4,
+              bend - coreW * 0.5,
+              dy,
+              coreW,
+              dh + 1.2
+            );
+
+            // Left pectoral fin (rows backward/outward, stronger when turning right)
+            const leftFlare = (1 + paddleStroke * 0.16 * leftFinDrive * bandWeight);
+            const leftSweepY = paddleSweep * dh * 0.9 * leftFinDrive * bandWeight;
+            const leftW = halfW * leftFlare;
+            ctx.drawImage(
+              sprite,
+              0,
+              sy,
+              halfSW + 2,
+              sh + 1.4,
+              bend - leftW,
+              dy + leftSweepY,
+              leftW + 1,
+              dh + 1.2
+            );
+
+            // Right pectoral fin (rows backward/outward, stronger when turning left)
+            const rightFlare = (1 + paddleStroke * 0.16 * rightFinDrive * bandWeight);
+            const rightSweepY = paddleSweep * dh * 0.9 * rightFinDrive * bandWeight;
+            const rightW = halfW * rightFlare;
+            ctx.drawImage(
+              sprite,
+              halfSW - 2,
+              sy,
+              halfSW + 2,
+              sh + 1.4,
+              bend - 1,
+              dy + rightSweepY,
+              rightW + 1,
+              dh + 1.2
+            );
+          } else {
+            ctx.drawImage(
+              sprite,
+              0,
+              sy,
+              sprite.naturalWidth,
+              sh + 1.4,
+              -w * 0.5 + bend,
+              dy,
+              w,
+              dh + 1.2
+            );
+          }
+        }
+      }
+      ctx.restore();
 
       ctx.restore();
       return true;
@@ -685,10 +807,22 @@ export function PondLifeCanvas({
       for (const f of fishes) {
         f.wanderTimer -= dt;
         if (f.wanderTimer <= 0) {
-          f.targetAngle = normalizeAngle(f.angle + rand(-0.95, 0.95));
+          const turnSpan = f.species === "hero-guppy" ? 0.85 : 1.05;
+          f.targetAngle = normalizeAngle(f.angle + rand(-turnSpan, turnSpan));
           f.wanderTimer =
-            f.species === "hero-guppy" ? rand(2.6, 5.2) : rand(1.8, 4.4);
+            f.species === "hero-guppy" ? rand(2.2, 4.4) : rand(1.6, 3.8);
         }
+
+        // Natural variation in swimming rhythm (burst-and-glide / cruising)
+        f.rhythmTimer -= dt;
+        if (f.rhythmTimer <= 0) {
+          f.targetSpeedMult =
+            f.species === "hero-guppy" ? rand(0.76, 1.32) : rand(0.72, 1.38);
+          f.rhythmTimer =
+            f.species === "hero-guppy" ? rand(1.8, 3.8) : rand(1.4, 3.2);
+        }
+        f.rhythmPhase += dt * f.rhythmSpeed;
+        const rhythmWave = 1 + Math.sin(f.rhythmPhase) * 0.14;
 
         const margin = f.species === "hero-guppy" ? 115 : 75;
         if (f.x < margin) f.targetAngle = rand(-0.55, 0.55);
@@ -711,24 +845,34 @@ export function PondLifeCanvas({
           f.targetAngle = normalizeAngle(f.targetAngle + steer * 0.14);
         }
 
-        // Gentle cursor avoidance
+        // Gentle cursor avoidance with active burst acceleration
         const dx = ptrX - f.x;
         const dy = ptrY - f.y;
         const dist = Math.hypot(dx, dy);
+        let desiredSpeed = f.baseSpeed * f.targetSpeedMult * rhythmWave;
         if (dist < 145 && dist > 1) {
           f.targetAngle = Math.atan2(-dy, -dx);
-          f.speed = f.baseSpeed * 1.55;
-        } else {
-          f.speed += (f.baseSpeed - f.speed) * 0.04;
+          desiredSpeed = f.baseSpeed * 1.72;
         }
 
-        // Smooth, fluid turning matching the earlier swimming feel
-        const diff = normalizeAngle(f.targetAngle - f.angle);
-        f.angle = normalizeAngle(f.angle + diff * 0.045);
+        // Smooth acceleration & deceleration toward desired speed
+        const speedLerp = desiredSpeed > f.speed ? 0.06 : 0.035;
+        f.speed += (desiredSpeed - f.speed) * (1 - Math.pow(1 - speedLerp, dt * 60));
 
-        f.x += Math.cos(f.angle) * f.speed * (dt * 60);
-        f.y += Math.sin(f.angle) * f.speed * (dt * 60);
-        f.phase += f.phaseSpeed * (f.speed / f.baseSpeed) * (dt * 60);
+        // Smooth, damped turning with zero sudden rotations
+        const diff = normalizeAngle(f.targetAngle - f.angle);
+        const maxTurnRate = f.species === "hero-guppy" ? 0.034 : 0.046;
+        const desiredTurnRate = Math.max(-maxTurnRate, Math.min(maxTurnRate, diff * 0.06));
+        f.turnRate += (desiredTurnRate - f.turnRate) * (1 - Math.pow(1 - 0.1, dt * 60));
+        f.angle = normalizeAngle(f.angle + f.turnRate * (dt * 60));
+
+        // Connect tail-beat phase directly to forward propulsion
+        const effort = Math.max(0.65, f.speed / Math.max(f.baseSpeed, 0.2));
+        f.phase += f.phaseSpeed * (0.72 + effort * 0.58) * (dt * 60);
+        const thrustPulse = 1 + Math.sin(f.phase * 2) * 0.08 * Math.min(effort, 1.6);
+
+        f.x += Math.cos(f.angle) * f.speed * thrustPulse * (dt * 60);
+        f.y += Math.sin(f.angle) * f.speed * thrustPulse * (dt * 60);
 
         if (f.leapProgress > 0) {
           f.leapProgress += dt * 1.35;

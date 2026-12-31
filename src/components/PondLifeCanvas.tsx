@@ -188,6 +188,28 @@ export function PondLifeCanvas({
       ...GUPPY_PALETTES[0],
     };
 
+    const heroFish2: OrnamentalFish = {
+      x: width * 0.72,
+      y: height * 0.34,
+      angle: Math.PI * 0.85,
+      targetAngle: Math.PI * 0.85,
+      turnRate: 0,
+      speed: 0.85,
+      baseSpeed: 0.88,
+      targetSpeedMult: 1.0,
+      size: width < 640 ? 38 : 50,
+      depth: 0.98,
+      species: "hero-guppy",
+      phase: Math.PI * 0.7,
+      phaseSpeed: 0.115,
+      rhythmPhase: rand(0, Math.PI * 2),
+      rhythmSpeed: 0.58,
+      rhythmTimer: rand(2.2, 4.4),
+      leapProgress: 0,
+      wanderTimer: 3.1,
+      ...GUPPY_PALETTES[1 % GUPPY_PALETTES.length],
+    };
+
     const smallCount = width < 640 ? 8 : 13;
     const smallFishes: OrnamentalFish[] = Array.from(
       { length: smallCount },
@@ -225,7 +247,7 @@ export function PondLifeCanvas({
       }
     );
 
-    const fishes: OrnamentalFish[] = [...smallFishes, heroFish].sort(
+    const fishes: OrnamentalFish[] = [...smallFishes, heroFish, heroFish2].sort(
       (a, b) => a.depth - b.depth
     );
 

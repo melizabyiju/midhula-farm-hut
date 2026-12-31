@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 
 const SHOWCASE_CARDS = [
@@ -58,8 +57,7 @@ export function FarmShowcaseSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#9abbb1] sm:text-base">
-            A closer look at our Thrissur breeding setup, water quality care,
-            and live-fish packaging standards.
+            Our Thrissur ponds, breeding tanks, and live-fish packing setup.
           </p>
         </motion.div>
 
@@ -73,12 +71,10 @@ export function FarmShowcaseSection() {
               transition={{ duration: 0.6, delay: idx * 0.08 }}
               className={`group relative min-h-[280px] sm:min-h-[320px] overflow-hidden rounded-3xl border border-white/10 bg-[#04121f] shadow-xl shadow-black/40 transition-colors hover:border-[#8bf3e6]/40 ${card.span}`}
             >
-              <Image
+              <img
                 src={card.image}
                 alt={card.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#04121f]/95 via-[#04121f]/35 to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-7">

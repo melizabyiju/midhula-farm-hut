@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #081c17;
-  --foreground: #f0f7f4;
+  --background: #041814;
+  --foreground: #e8f2ee;
 }
 
 @theme inline {
@@ -22,19 +22,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle natural water caustics & Scrolltide dark editorial glow */
+/* Subtle natural water caustics & organic grain */
 .water-texture {
   background-image:
-    radial-gradient(at 20% 25%, rgba(139, 243, 230, 0.08) 0px, transparent 55%),
-    radial-gradient(at 80% 70%, rgba(16, 78, 63, 0.24) 0px, transparent 55%),
-    radial-gradient(at 50% 10%, rgba(127, 212, 188, 0.06) 0px, transparent 45%);
-}
-
-.tide-glow {
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    rgba(139, 243, 230, 0.14) 0%,
-    rgba(127, 212, 188, 0.08) 38%,
-    rgba(4, 18, 31, 0) 72%
-  );
+    radial-gradient(at 20% 25%, rgba(42, 123, 103, 0.14) 0px, transparent 55%),
+    radial-gradient(at 80% 70%, rgba(16, 78, 63, 0.22) 0px, transparent 55%),
+    radial-gradient(at 50% 10%, rgba(132, 204, 182, 0.06) 0px, transparent 45%);
 }

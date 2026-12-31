@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
 
 type Category = "All" | "Guppies" | "Platies" | "Shrimp" | "Crayfish" | "Cichlids";
@@ -103,8 +102,8 @@ export function CollectionSection() {
             <span className="italic text-[#7fd4bc]">Companions</span>
           </h2>
           <p className="mt-4 text-base text-[#9abbb1] sm:text-lg">
-            Every fish and invertebrate at Midhula Farm Hut is raised for
-            colour, resilience, and peaceful coexistence in your home aquarium.
+            Farm-bred ornamental fish and freshwater invertebrates raised in
+            Thrissur.
           </p>
         </motion.div>
 
@@ -143,12 +142,10 @@ export function CollectionSection() {
               className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#081c17]/70 backdrop-blur-md shadow-xl shadow-black/35 transition-colors hover:border-[#8bf3e6]/40"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-[#04121f]">
-                <Image
+                <img
                   src={item.image}
                   alt={item.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#081c17] via-transparent to-transparent opacity-80" />
               </div>

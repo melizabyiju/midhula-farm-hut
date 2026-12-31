@@ -16,13 +16,14 @@ export function PondHero() {
     startTimeRef.current = performance.now();
   }, []);
 
-  const pushRipple = useCallback((clientX: number, clientY: number, strength: number) => {
+  const pushRipple = useCallback((clientX: number, clientY: number, strength: number, rect?: DOMRect) => {
     const nowSec = (performance.now() - startTimeRef.current) * 0.001;
-    const w = window.innerWidth || 1;
-    const h = window.innerHeight || 1;
+    const x = rect ? (clientX - rect.left) / Math.max(rect.width, 1) : clientX / (window.innerWidth || 1);
+    const y = rect ? (clientY - rect.top) / Math.max(rect.height, 1) : clientY / (window.innerHeight || 1);
+    if (x < 0 || y < 0 || x > 1 || y > 1) return;
     ripplesRef.current.unshift({
-      x: clientX / w,
-      y: clientY / h,
+      x,
+      y,
       time: nowSec,
       strength,
     });
@@ -33,16 +34,15 @@ export function PondHero() {
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      const w = window.innerWidth || 1;
-      const h = window.innerHeight || 1;
+      const rect = e.currentTarget.getBoundingClientRect();
       pointerNormRef.current = {
-        x: e.clientX / w,
-        y: e.clientY / h,
+        x: (e.clientX - rect.left) / Math.max(rect.width, 1),
+        y: (e.clientY - rect.top) / Math.max(rect.height, 1),
       };
       const now = performance.now();
-      if (now - lastMoveRippleRef.current > 180) {
+      if (now - lastMoveRippleRef.current > 90) {
         lastMoveRippleRef.current = now;
-        pushRipple(e.clientX, e.clientY, 0.35);
+        pushRipple(e.clientX, e.clientY, 0.42, rect);
       }
     },
     [pushRipple]
@@ -50,7 +50,8 @@ export function PondHero() {
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
-      pushRipple(e.clientX, e.clientY, 0.9);
+      const rect = e.currentTarget.getBoundingClientRect();
+      pushRipple(e.clientX, e.clientY, 0.9, rect);
     },
     [pushRipple]
   );
@@ -70,7 +71,11 @@ export function PondHero() {
       onPointerDown={handlePointerDown}
       className="relative flex h-screen min-h-[640px] w-full select-none items-center justify-center overflow-hidden bg-[#041813]"
     >
-      <PondWaterWebGL ripplesRef={ripplesRef} pointerNormRef={pointerNormRef} />
+      <PondWaterWebGL
+        ripplesRef={ripplesRef}
+        pointerNormRef={pointerNormRef}
+        startTimeRef={startTimeRef}
+      />
 
       <PondLifeCanvas
         ripplesRef={ripplesRef}
@@ -120,7 +125,7 @@ export function PondHero() {
         </h1>
       </div>
 
-      <div className="pointer-events-none absolute bottom-6 left-6 z-10 sm:bottom-8 sm:left-10">
+      <div className="pointer-events-none absolute bottom-8 left-6 z-10 sm:bottom-10 sm:left-10">
         <p className="font-serif text-lg italic tracking-wide text-[#f5f3ea]/95 sm:text-xl">
           Nooluvally, Thrissur · Kerala
         </p>
@@ -131,7 +136,7 @@ export function PondHero() {
 
       <div className="pointer-events-auto absolute right-6 bottom-6 z-10 flex items-center gap-4 sm:right-10 sm:bottom-8">
         <span className="hidden text-[11px] tracking-wide text-emerald-100/65 md:inline">
-          Move or click to ripple · Double-click to make fish leap
+          Touch the water to ripple · Double-tap to leap
         </span>
         <button
           type="button"

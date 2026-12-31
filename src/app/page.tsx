@@ -1,7 +1,6 @@
 import { PondHero } from "@/components/PondHero";
 import { IntroductionSection } from "@/components/IntroductionSection";
 import { CollectionSection } from "@/components/CollectionSection";
-import { FarmShowcaseSection } from "@/components/FarmShowcaseSection";
 import { Footer } from "@/components/Footer";
 
 export default function Home() {
@@ -10,7 +9,6 @@ export default function Home() {
       <PondHero />
       <IntroductionSection />
       <CollectionSection />
-      <FarmShowcaseSection />
       <Footer />
     </main>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Droplets } from "lucide-react";
 
 export function IntroductionSection() {
   return (
@@ -18,8 +17,7 @@ export function IntroductionSection() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="lg:col-span-6 space-y-6"
           >
-            <div className="glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-[#8bf3e6] shadow-[0_0_24px_rgba(139,243,230,0.12)]">
-              <Droplets className="h-3.5 w-3.5" />
+            <div className="glass-pill inline-flex items-center rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-[#8bf3e6] shadow-[0_0_24px_rgba(139,243,230,0.12)]">
               Nooluvally, Thrissur, Kerala
             </div>
 

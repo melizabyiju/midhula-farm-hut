@@ -385,27 +385,12 @@ export function PondLifeCanvas({
         return wave + turnCurve;
       };
 
-      if (isShadow) {
-        ctx.save();
-        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 0.5);
-        grad.addColorStop(0, "rgba(18, 22, 24, 0.16)");
-        grad.addColorStop(0.6, "rgba(18, 22, 24, 0.08)");
-        grad.addColorStop(1, "rgba(18, 22, 24, 0)");
-        ctx.fillStyle = grad;
-        ctx.scale(w / h, 1);
-        ctx.beginPath();
-        ctx.arc(0, 0, h * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        ctx.restore();
-        return true;
-      }
-
-      const sourceImg: CanvasImageSource =
-        (isPlaty ? platyVibrant : guppyVibrant) || sprite;
+      const sourceImg: CanvasImageSource = isShadow
+        ? (isPlaty ? platyShadow : guppyShadow) || sprite
+        : (isPlaty ? platyVibrant : guppyVibrant) || sprite;
 
       ctx.save();
-      ctx.globalAlpha = 1.0;
+      ctx.globalAlpha = isShadow ? 0.14 : 1.0;
 
       // Tangent-aligned strip rendering bends the sprite like a real spine (no card-deck shearing)
       const eps = 1 / (strips - 1);

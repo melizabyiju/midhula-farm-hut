@@ -69,7 +69,7 @@ export function PondHero() {
     <section
       onPointerMove={handlePointerMove}
       onPointerDown={handlePointerDown}
-      className="relative flex h-screen min-h-[640px] w-full select-none items-center justify-center overflow-hidden bg-[#041813]"
+      className="relative flex h-[100dvh] min-h-[600px] w-full select-none items-center justify-center overflow-hidden bg-[#041813]"
     >
       <PondWaterWebGL
         ripplesRef={ripplesRef}
@@ -85,32 +85,32 @@ export function PondHero() {
 
       <PondLilyPads />
 
-      <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-6 py-5 sm:px-10 sm:py-6">
+      <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-5 py-4 sm:px-10 sm:py-6">
         <a href="#" className="group flex items-center gap-3">
           <img
             src="/images/logo.png"
             alt="Midhula Farm Hut"
-            className="h-10 w-10 rounded-full border border-emerald-200/35 object-contain shadow-md transition-transform duration-300 group-hover:scale-105"
+            className="h-10 w-10 rounded-full border border-emerald-200/35 object-contain shadow-md transition-all duration-300 group-hover:scale-105 group-hover:border-[#8bf3e6]/60 group-hover:shadow-[0_0_20px_rgba(139,243,230,0.3)]"
           />
-          <span className="text-sm font-medium tracking-[0.14em] uppercase text-[#f5f3ea]/90">
+          <span className="text-sm font-medium tracking-[0.14em] uppercase text-[#f5f3ea]/90 transition-colors duration-300 group-hover:text-white">
             midhula farm hut
           </span>
         </a>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-8 text-sm tracking-wide text-[#f5f3ea]/75 sm:flex"
+          className="glass-pill hidden items-center gap-7 rounded-full px-6 py-2 text-sm tracking-wide text-[#f5f3ea]/80 shadow-[0_8px_28px_rgba(0,0,0,0.28)] sm:flex"
         >
-          <a href="#introduction" className="transition-colors hover:text-[#f5f3ea]">
+          <a href="#introduction" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             home
           </a>
-          <a href="#collection" className="transition-colors hover:text-[#f5f3ea]">
+          <a href="#collection" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             collection
           </a>
-          <a href="#farm-showcase" className="transition-colors hover:text-[#f5f3ea]">
+          <a href="#farm-showcase" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             farm
           </a>
-          <a href="#contact" className="transition-colors hover:text-[#f5f3ea]">
+          <a href="#contact" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             contact
           </a>
         </nav>
@@ -125,24 +125,24 @@ export function PondHero() {
         </h1>
       </div>
 
-      <div className="pointer-events-none absolute bottom-8 left-6 z-10 sm:bottom-10 sm:left-10">
-        <p className="font-serif text-lg italic tracking-wide text-[#f5f3ea]/95 sm:text-xl">
+      <div className="pointer-events-none absolute bottom-6 left-5 z-10 pr-16 sm:bottom-10 sm:left-10 sm:pr-0">
+        <p className="font-serif text-lg italic tracking-wide text-[#f5f3ea]/95 drop-shadow-[0_2px_12px_rgba(4,18,19,0.75)] sm:text-xl">
           Nooluvally, Thrissur · Kerala
         </p>
-        <p className="mt-0.5 text-xs tracking-wide text-emerald-100/75">
+        <p className="mt-0.5 text-xs tracking-wide text-emerald-100/75 drop-shadow-[0_2px_8px_rgba(4,18,19,0.75)]">
           Ornamental guppies, platies &amp; aquatic life.
         </p>
       </div>
 
-      <div className="pointer-events-auto absolute right-6 bottom-6 z-10 flex items-center gap-4 sm:right-10 sm:bottom-8">
-        <span className="hidden text-[11px] tracking-wide text-emerald-100/65 md:inline">
+      <div className="pointer-events-auto absolute right-5 bottom-6 z-10 flex items-center gap-4 sm:right-10 sm:bottom-8">
+        <span className="glass-pill hidden rounded-full px-3.5 py-1.5 text-[11px] tracking-wide text-emerald-100/75 md:inline">
           Touch the water to ripple · Double-tap to leap
         </span>
         <button
           type="button"
           onClick={handleScrollDown}
           aria-label="Scroll to Introduction"
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-emerald-200/30 bg-[#103025]/65 text-[#f5f3ea]/85 backdrop-blur-md transition-colors hover:border-emerald-200/60 hover:text-white"
+          className="glass-pill flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#f5f3ea]/85 shadow-[0_0_20px_rgba(139,243,230,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/60 hover:text-white hover:shadow-[0_0_24px_rgba(139,243,230,0.35)] active:scale-95"
         >
           <ChevronDown className="h-4 w-4" />
         </button>

@@ -1,16 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Droplets, Sparkles } from "lucide-react";
+import { Droplets } from "lucide-react";
 
 export function IntroductionSection() {
   return (
     <section
       id="introduction"
-      className="relative overflow-hidden bg-[#081c17] py-24 sm:py-32 border-t border-white/10 water-texture"
+      className="relative overflow-hidden bg-[#081c17] py-16 sm:py-24 lg:py-32 border-t border-white/10 water-texture"
     >
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -18,7 +18,7 @@ export function IntroductionSection() {
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="lg:col-span-6 space-y-6"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#04121f]/60 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-[#8bf3e6]">
+            <div className="glass-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-[#8bf3e6] shadow-[0_0_24px_rgba(139,243,230,0.12)]">
               <Droplets className="h-3.5 w-3.5" />
               Nooluvally, Thrissur, Kerala
             </div>
@@ -42,23 +42,27 @@ export function IntroductionSection() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="lg:col-span-6 relative"
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-[#04121f] shadow-2xl shadow-black/50">
+            {/* Soft blue-aqua ambient aura for layered depth */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-4 -z-0 rounded-[2.5rem] bg-[radial-gradient(circle_at_70%_30%,rgba(56,189,248,0.14),transparent_60%),radial-gradient(circle_at_25%_80%,rgba(139,243,230,0.12),transparent_55%)] blur-2xl"
+            />
+            <div className="glass-panel aquatic-glow-hover group relative z-10 aspect-[4/5] overflow-hidden rounded-3xl">
               <img
                 src="/images/pond-ref.jpg"
                 alt="Natural ornamental fish pond at Midhula Farm Hut in Thrissur"
-                className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#04121f]/90 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between rounded-2xl border border-white/10 bg-[#04121f]/75 px-5 py-3.5 backdrop-blur-md">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04121f]/90 via-[#04121f]/15 to-transparent" />
+              <div className="glass-panel absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3 transition-transform duration-500 group-hover:-translate-y-0.5 sm:bottom-5 sm:left-5 sm:right-5 sm:px-5 sm:py-3.5">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-[#8bf3e6]">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#8bf3e6]">
                     Midhula Farm Hut
                   </p>
-                  <p className="text-sm font-medium text-[#f0f7f4]">
+                  <p className="mt-0.5 text-sm font-medium text-[#f0f7f4]">
                     Nooluvally, Thrissur
                   </p>
                 </div>
-                <Sparkles className="h-5 w-5 text-[#8bf3e6]" />
               </div>
             </div>
           </motion.div>

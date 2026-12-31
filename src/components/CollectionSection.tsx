@@ -84,9 +84,15 @@ export function CollectionSection() {
   return (
     <section
       id="collection"
-      className="relative bg-[#04121f] py-24 sm:py-32 border-t border-white/10"
+      className="relative overflow-hidden bg-[#04121f] py-16 sm:py-24 lg:py-32 border-t border-white/10"
     >
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+      {/* Subtle ambient aquatic glow for layered depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 left-1/2 -z-0 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.09)_0%,rgba(139,243,230,0.05)_45%,transparent_72%)] blur-3xl"
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -108,7 +114,7 @@ export function CollectionSection() {
         </motion.div>
 
         {/* Horizontal scrollable category filter pills */}
-        <div className="mt-10 -mx-6 px-6 overflow-x-auto sm:mx-0 sm:px-0">
+        <div className="no-scrollbar mt-10 -mx-6 px-6 overflow-x-auto sm:mx-0 sm:px-0">
           <div className="flex items-center justify-start sm:justify-center gap-2.5 min-w-max pb-2">
             {CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -117,20 +123,27 @@ export function CollectionSection() {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`rounded-full px-5 py-2.5 text-xs font-medium tracking-wide transition-all cursor-pointer ${
+                  className={`relative rounded-full px-5 py-2.5 text-xs font-medium tracking-wide transition-colors duration-300 cursor-pointer active:scale-95 ${
                     isActive
-                      ? "bg-[#7fd4bc] text-[#04121f] shadow-md shadow-[#7fd4bc]/20"
-                      : "border border-white/10 bg-[#081c17]/75 text-[#9abbb1] backdrop-blur-md hover:border-[#8bf3e6]/40 hover:text-[#f0f7f4]"
+                      ? "text-[#04121f]"
+                      : "glass-pill text-[#9abbb1] hover:border-[#8bf3e6]/45 hover:text-[#f0f7f4]"
                   }`}
                 >
-                  {category}
+                  {isActive && (
+                    <motion.span
+                      layoutId="collection-active-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 -z-0 rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] shadow-[0_0_22px_rgba(139,243,230,0.35)]"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
           {filteredItems.map((item, idx) => (
             <motion.article
               key={item.title}
@@ -139,7 +152,7 @@ export function CollectionSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.45, delay: idx * 0.05 }}
-              className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#081c17]/70 backdrop-blur-md shadow-xl shadow-black/35 transition-colors hover:border-[#8bf3e6]/40"
+              className="glass-panel aquatic-glow-hover group relative flex flex-col overflow-hidden rounded-3xl hover:-translate-y-1.5"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-[#04121f]">
                 <img
@@ -147,15 +160,18 @@ export function CollectionSection() {
                   alt={item.title}
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081c17] via-transparent to-transparent opacity-80" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061817] via-[#04121f]/15 to-transparent opacity-85" />
+                <span className="glass-pill pointer-events-none absolute top-4 left-4 rounded-full px-3.5 py-1 text-[11px] font-medium tracking-wider uppercase text-[#8bf3e6]/95">
+                  {item.category}
+                </span>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="relative flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
-                  <p className="text-xs italic text-[#8bf3e6]/85">
+                  <p className="text-xs italic tracking-wide text-[#8bf3e6]/85">
                     {item.subtitle}
                   </p>
-                  <h3 className="mt-1 font-serif text-2xl font-medium text-[#f0f7f4]">
+                  <h3 className="mt-1 font-serif text-2xl font-medium text-[#f0f7f4] transition-colors duration-300 group-hover:text-white">
                     {item.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-[#9abbb1]">

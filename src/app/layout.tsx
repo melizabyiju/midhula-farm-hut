@@ -30,6 +30,13 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${jakarta.variable} h-full scroll-smooth antialiased`}
     >
+      <head>
+        <link rel="preload" as="image" href="/images/pond-water-bg.jpg" />
+        <link rel="preload" as="image" href="/images/fish-guppy.png" />
+        <link rel="preload" as="image" href="/images/fish-platy.png" />
+        <link rel="preload" as="image" href="/images/lily-pad.png" />
+        <link rel="preload" as="image" href="/images/lotus-pad.png" />
+      </head>
       <body className="min-h-full bg-[#041814] text-[#e8f2ee] font-sans selection:bg-[#2a7b67] selection:text-white">
         {children}
       </body>

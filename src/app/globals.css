@@ -22,10 +22,58 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle natural water caustics & organic grain */
+/* Subtle natural water caustics & layered aquatic depth */
 .water-texture {
   background-image:
     radial-gradient(at 20% 25%, rgba(42, 123, 103, 0.14) 0px, transparent 55%),
     radial-gradient(at 80% 70%, rgba(16, 78, 63, 0.22) 0px, transparent 55%),
-    radial-gradient(at 50% 10%, rgba(132, 204, 182, 0.06) 0px, transparent 45%);
+    radial-gradient(at 50% 10%, rgba(139, 243, 230, 0.07) 0px, transparent 48%),
+    radial-gradient(at 75% 20%, rgba(56, 189, 248, 0.06) 0px, transparent 50%);
+}
+
+/* Dribbble-inspired subtle aquatic glassmorphism */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(10, 34, 30, 0.72) 0%,
+    rgba(4, 18, 31, 0.68) 100%
+  );
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.glass-pill {
+  background: rgba(6, 26, 24, 0.58);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.aquatic-glow-hover {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.aquatic-glow-hover:hover {
+  border-color: rgba(139, 243, 230, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 20px 48px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(139, 243, 230, 0.14);
+}
+
+/* Hide scrollbars cleanly for horizontal pill rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

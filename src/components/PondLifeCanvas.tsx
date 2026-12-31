@@ -707,11 +707,7 @@ export function PondLifeCanvas({
       ctx.translate(f.x + depthGap * 0.55, f.y + depthGap);
       ctx.rotate(f.angle);
       ctx.scale(leapScale * 0.98, leapScale * 0.98);
-      if (!drawSpriteFish(f, s, true)) {
-        ctx.globalAlpha = 0.42;
-        ctx.filter = "blur(3px)";
-        drawFishShape(f, f.species === "hero-guppy" ? f.size * 1.15 : f.size, true);
-      }
+      drawSpriteFish(f, s, true);
       ctx.restore();
 
       // Solid, full-opacity realistic fish facing its exact swimming direction
@@ -720,9 +716,7 @@ export function PondLifeCanvas({
       ctx.rotate(f.angle);
       ctx.scale(leapScale, leapScale);
       ctx.globalAlpha = 1.0;
-      if (!drawSpriteFish(f, s, false)) {
-        drawFishShape(f, f.species === "hero-guppy" ? f.size * 1.15 : f.size, false);
-      }
+      drawSpriteFish(f, s, false);
       ctx.restore();
     };
 

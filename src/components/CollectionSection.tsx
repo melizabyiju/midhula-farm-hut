@@ -102,8 +102,8 @@ export function CollectionSection() {
             <span className="italic text-[#7fd4bc]">Companions</span>
           </h2>
           <p className="mt-4 text-base text-[#9abbb1] sm:text-lg">
-            Every fish and invertebrate at Midhula Farm Hut is raised for
-            colour, resilience, and peaceful coexistence in your home aquarium.
+            Farm-bred ornamental fish and freshwater invertebrates raised in
+            Thrissur.
           </p>
         </motion.div>
 

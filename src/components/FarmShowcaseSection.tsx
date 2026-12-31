@@ -57,8 +57,7 @@ export function FarmShowcaseSection() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#9abbb1] sm:text-base">
-            A closer look at our Thrissur breeding setup, water quality care,
-            and live-fish packaging standards.
+            Our Thrissur ponds, breeding tanks, and live-fish packing setup.
           </p>
         </motion.div>
 

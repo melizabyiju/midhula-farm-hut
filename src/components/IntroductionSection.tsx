@@ -29,45 +29,10 @@ export function IntroductionSection() {
             </h2>
 
             <p className="text-base leading-relaxed text-[#9abbb1] sm:text-lg">
-              Nestled in the lush greenery of Nooluvally, Thrissur, Midhula Farm
-              Hut is a dedicated ornamental fish farm where vibrant aquatic life
-              thrives in natural, sun-dappled ponds and carefully tended
-              breeding tanks.
+              Nestled in Nooluvally, Thrissur, Midhula Farm Hut raises vibrant
+              guppies, platies, dwarf shrimp, crayfish, and ornamental cichlids
+              in natural freshwater ponds and dedicated breeding tanks.
             </p>
-
-            <p className="text-base leading-relaxed text-[#9abbb1]/90">
-              From shimmering strains of fancy guppies and hardy platies to
-              jewel-toned dwarf shrimp, crayfish, and ornamental cichlids, every
-              species is raised with patience, clean mineral-rich water, and a
-              deep respect for aquatic ecosystems.
-            </p>
-
-            <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-white/10 bg-[#04121f]/50 p-4">
-                <p className="font-serif text-2xl font-semibold text-[#8bf3e6]">
-                  Farm-Bred
-                </p>
-                <p className="mt-1 text-xs text-[#9abbb1]">
-                  Healthy, acclimated stock
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-[#04121f]/50 p-4">
-                <p className="font-serif text-2xl font-semibold text-[#8bf3e6]">
-                  Natural
-                </p>
-                <p className="mt-1 text-xs text-[#9abbb1]">
-                  Thrissur freshwater ponds
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-[#04121f]/50 p-4">
-                <p className="font-serif text-2xl font-semibold text-[#8bf3e6]">
-                  Live Dispatch
-                </p>
-                <p className="mt-1 text-xs text-[#9abbb1]">
-                  Safe oxygenated packing
-                </p>
-              </div>
-            </div>
           </motion.div>
 
           <motion.div

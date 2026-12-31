@@ -73,10 +73,9 @@ export function CtaSection() {
           </h2>
 
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#b7d3ca] sm:text-lg">
-            Looking for vibrant guppy strains, peaceful platies, or planted-tank
-            shrimp? Explore our collection or follow{" "}
+            Follow{" "}
             <span className="font-medium text-[#f0f7f4]">@midhula_farm_hut</span>{" "}
-            on Instagram for fresh pond updates.
+            for fresh pond updates and available stock.
           </p>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

@@ -125,7 +125,7 @@ export function CollectionSection() {
                   onClick={() => setActiveCategory(category)}
                   className={`relative rounded-full px-5 py-2.5 text-xs font-medium tracking-wide transition-colors duration-300 cursor-pointer active:scale-95 ${
                     isActive
-                      ? "text-[#04121f]"
+                      ? "border border-transparent text-[#04121f]"
                       : "glass-pill text-[#9abbb1] hover:border-[#8bf3e6]/45 hover:text-[#f0f7f4]"
                   }`}
                 >

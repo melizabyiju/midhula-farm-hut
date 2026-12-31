@@ -63,7 +63,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-[#9abbb1] sm:flex sm:items-center sm:justify-between sm:text-left">
+        <div className="mt-10 border-t border-white/10 pt-6 text-left text-xs text-[#9abbb1] sm:flex sm:items-center sm:justify-between">
           <p>
             © 2026 Midhula Farm Hut. All rights reserved.
           </p>

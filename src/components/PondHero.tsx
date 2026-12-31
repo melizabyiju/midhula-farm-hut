@@ -85,14 +85,14 @@ export function PondHero() {
 
       <PondLilyPads />
 
-      <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-5 py-4 sm:px-10 sm:py-6">
-        <a href="#" className="group flex items-center gap-3">
+      <header className="pointer-events-auto absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-2 px-5 py-4 sm:px-10 sm:py-6">
+        <a href="#" className="group flex items-center gap-2.5 sm:gap-3">
           <img
             src="/images/logo.png"
             alt="Midhula Farm Hut"
-            className="h-10 w-10 rounded-full border border-emerald-200/35 object-contain shadow-md transition-all duration-300 group-hover:scale-105 group-hover:border-[#8bf3e6]/60 group-hover:shadow-[0_0_20px_rgba(139,243,230,0.3)]"
+            className="h-9 w-9 shrink-0 rounded-full border border-emerald-200/35 object-contain shadow-md transition-all duration-300 group-hover:scale-105 group-hover:border-[#8bf3e6]/60 group-hover:shadow-[0_0_20px_rgba(139,243,230,0.3)] sm:h-10 sm:w-10"
           />
-          <span className="text-sm font-medium tracking-[0.14em] uppercase text-[#f5f3ea]/90 transition-colors duration-300 group-hover:text-white">
+          <span className="whitespace-nowrap text-[11px] font-medium tracking-[0.1em] uppercase text-[#f5f3ea]/90 transition-colors duration-300 group-hover:text-white sm:text-sm sm:tracking-[0.14em]">
             midhula farm hut
           </span>
         </a>

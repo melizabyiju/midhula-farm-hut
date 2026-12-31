@@ -200,9 +200,11 @@ export function PondWaterWebGL({
     let texW = 1920;
     let texH = 1080;
 
+    let isDisposed = false;
     const img = new Image();
     img.src = "/images/pond-water-bg.jpg";
     img.onload = () => {
+      if (isDisposed) return;
       texW = img.naturalWidth || 1920;
       texH = img.naturalHeight || 1080;
       gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -211,9 +213,10 @@ export function PondWaterWebGL({
     };
 
     const resize = () => {
+      const parent = canvas.parentElement;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.floor(window.innerWidth * dpr);
-      const h = Math.floor(window.innerHeight * dpr);
+      const w = Math.floor((parent?.clientWidth || window.innerWidth) * dpr);
+      const h = Math.floor((parent?.clientHeight || window.innerHeight) * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -261,6 +264,8 @@ export function PondWaterWebGL({
     rafId = requestAnimationFrame(render);
 
     return () => {
+      isDisposed = true;
+      img.onload = null;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       gl.deleteTexture(texture);

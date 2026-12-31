@@ -107,15 +107,24 @@ export function PondHero() {
           <a href="#collection" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             collection
           </a>
-          <a href="#farm-showcase" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
-            farm
-          </a>
           <a href="#contact" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             contact
           </a>
         </nav>
 
-        <div className="w-9 sm:w-28" aria-hidden="true" />
+        <nav
+          aria-label="Mobile"
+          className="glass-pill flex items-center gap-3.5 rounded-full px-3.5 py-1.5 text-xs tracking-wide text-[#f5f3ea]/85 sm:hidden"
+        >
+          <a href="#collection" className="transition-colors duration-300 hover:text-[#8bf3e6]">
+            collection
+          </a>
+          <a href="#contact" className="transition-colors duration-300 hover:text-[#8bf3e6]">
+            contact
+          </a>
+        </nav>
+
+        <div className="hidden sm:block sm:w-28" aria-hidden="true" />
       </header>
 
       <div className="pointer-events-none relative z-10 mx-auto max-w-4xl px-6 text-center">

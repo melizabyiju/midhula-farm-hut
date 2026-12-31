@@ -6,7 +6,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center md:gap-10">
           <div className="flex items-center gap-4">
-            <div className="glass-panel relative h-14 w-14 overflow-hidden rounded-2xl shadow-[0_0_24px_rgba(139,243,230,0.1)]">
+            <div className="glass-panel relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow-[0_0_24px_rgba(139,243,230,0.1)]">
               <img
                 src="/images/logo.png"
                 alt="Midhula Farm Hut"
@@ -49,7 +49,7 @@ export function Footer() {
               </svg>
             </a>
             <a
-              href="https://www.youtube.com/channel/UCUtYMR_G5RFADsxhUkE"
+              href="https://www.youtube.com/channel/UCUtYMR_G5RFADsxhUkESfoQ"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Midhula Farm Hut on YouTube"

@@ -113,9 +113,9 @@ export function CollectionSection() {
           </p>
         </motion.div>
 
-        {/* Horizontal scrollable category filter pills */}
-        <div className="no-scrollbar mt-10 -mx-6 px-6 overflow-x-auto sm:mx-0 sm:px-0">
-          <div className="flex items-center justify-start sm:justify-center gap-2.5 min-w-max pb-2">
+        {/* Category filter pills */}
+        <div className="mt-10">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
               return (

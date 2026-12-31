@@ -313,9 +313,19 @@ export function PondLifeCanvas({
       const octx = off.getContext("2d");
       if (!octx) return null;
       octx.drawImage(img, 0, 0);
-      octx.globalCompositeOperation = "source-in";
-      octx.fillStyle = "#000000";
-      octx.fillRect(0, 0, off.width, off.height);
+      const imgData = octx.getImageData(0, 0, off.width, off.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] > 24) {
+          d[i] = 38;
+          d[i + 1] = 44;
+          d[i + 2] = 46;
+          d[i + 3] = 255;
+        } else {
+          d[i + 3] = 0;
+        }
+      }
+      octx.putImageData(imgData, 0, 0);
       return off;
     };
 

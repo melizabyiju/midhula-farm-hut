@@ -2,7 +2,7 @@ import { MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#04121f] py-14 text-[#9abbb1]">
+    <footer id="contact" className="border-t border-white/10 bg-[#04121f] py-14 text-[#9abbb1]">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
           <div className="flex items-center gap-4">

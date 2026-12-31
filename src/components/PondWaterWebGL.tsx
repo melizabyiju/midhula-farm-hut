@@ -48,6 +48,37 @@ const FRAGMENT_SHADER = `
     return (uv - 0.5) * scale + 0.5;
   }
 
+  // Cellular Voronoi ridge caustics: realistic sunlit water-wave web
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+
+  float causticPattern(vec2 p, float t) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float d1 = 8.0;
+    float d2 = 8.0;
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 neighbor = vec2(float(x), float(y));
+        vec2 rnd = hash22(i + neighbor);
+        vec2 point = 0.5 + 0.42 * sin(t * 0.65 + 6.2831 * rnd);
+        vec2 diff = neighbor + point - f;
+        float dist = dot(diff, diff);
+        if (dist < d1) {
+          d2 = d1;
+          d1 = dist;
+        } else if (dist < d2) {
+          d2 = dist;
+        }
+      }
+    }
+    float edge = sqrt(d2) - sqrt(d1);
+    return pow(clamp(1.0 - edge * 2.4, 0.0, 1.0), 3.2);
+  }
+
   void main() {
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     vec2 uv = v_uv;
@@ -75,14 +106,17 @@ const FRAGMENT_SHADER = `
       }
     }
 
-    // Subtle ambient breathing drift on the water surface
+    // Subtle 3D depth parallax following pointer gently
+    vec2 parallax = (vec2(u_pointer.x, 1.0 - u_pointer.y) - 0.5) * 0.014;
+
+    // Gentle underwater light refraction drift
     vec2 gentleDrift = vec2(
-      sin(uv.y * 6.0 + u_time * 0.45) * 0.0012,
-      cos(uv.x * 5.0 + u_time * 0.38) * 0.0012
+      sin(uv.y * 6.0 + u_time * 0.45) * 0.0014 + sin(uv.x * 11.0 - u_time * 0.32) * 0.0007,
+      cos(uv.x * 5.0 + u_time * 0.38) * 0.0014 + cos(uv.y * 9.0 + u_time * 0.29) * 0.0007
     );
 
     vec2 bgUv = coverUv(vec2(uv.x, 1.0 - uv.y), u_resolution, u_texSize);
-    vec2 distortedUv = clamp(bgUv + rippleOffset + gentleDrift, 0.002, 0.998);
+    vec2 distortedUv = clamp(bgUv + rippleOffset + gentleDrift + parallax * 0.45, 0.002, 0.998);
 
     vec3 water;
     if (u_hasTex > 0.5) {
@@ -90,6 +124,23 @@ const FRAGMENT_SHADER = `
     } else {
       water = vec3(0.016, 0.095, 0.075);
     }
+
+    // Two-depth parallax Voronoi caustics (deep bed + upper water plane)
+    vec2 refractUv = aspectUv + rippleOffset * 3.5;
+    float cDeep = causticPattern(refractUv * 4.2 + parallax * 0.7 + vec2(u_time * 0.04, -u_time * 0.03), u_time * 0.78);
+    float cUpper = causticPattern(refractUv * 6.8 + parallax * 1.9 + vec2(-u_time * 0.05, u_time * 0.04), u_time * 1.08);
+    float caustics = cDeep * 0.52 + cUpper * 0.48;
+
+    // Soft diagonal underwater sun shafts drifting slowly with depth
+    float beamCoord = (uv.x * 0.75 + uv.y * 0.55) + parallax.x * 1.2;
+    float sunShafts =
+      0.5 + 0.5 * sin(beamCoord * 9.5 - u_time * 0.24) * cos(beamCoord * 5.2 + u_time * 0.17);
+    float topFade = smoothstep(0.05, 0.95, uv.y);
+
+    // Subtle sunlit highlight layered cleanly over the exact original background
+    vec3 sunTint = vec3(0.76, 0.96, 0.88);
+    water += sunTint * caustics * 0.075;
+    water += sunTint * sunShafts * topFade * 0.032;
 
     // Subtle animated sunlight shimmer
     float pulse = 0.22 + 0.08 * sin(u_time * 0.62);

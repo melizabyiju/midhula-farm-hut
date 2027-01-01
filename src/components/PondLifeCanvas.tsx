@@ -317,9 +317,9 @@ export function PondLifeCanvas({
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
         if (d[i + 3] > 8) {
-          d[i] = 150;
-          d[i + 1] = 160;
-          d[i + 2] = 158;
+          d[i] = 38;
+          d[i + 1] = 44;
+          d[i + 2] = 46;
         } else {
           d[i + 3] = 0;
         }

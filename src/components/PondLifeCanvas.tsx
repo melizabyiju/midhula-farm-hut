@@ -316,11 +316,10 @@ export function PondLifeCanvas({
       const imgData = octx.getImageData(0, 0, off.width, off.height);
       const d = imgData.data;
       for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] > 24) {
-          d[i] = 38;
-          d[i + 1] = 44;
-          d[i + 2] = 46;
-          d[i + 3] = 255;
+        if (d[i + 3] > 8) {
+          d[i] = 150;
+          d[i + 1] = 160;
+          d[i + 2] = 158;
         } else {
           d[i + 3] = 0;
         }
@@ -395,8 +394,13 @@ export function PondLifeCanvas({
         return wave + turnCurve;
       };
 
+      const shadowImg = isPlaty ? platyShadow : guppyShadow;
+      if (isShadow && !shadowImg) {
+        ctx.restore();
+        return false;
+      }
       const sourceImg: CanvasImageSource = isShadow
-        ? (isPlaty ? platyShadow : guppyShadow) || sprite
+        ? shadowImg!
         : (isPlaty ? platyVibrant : guppyVibrant) || sprite;
 
       ctx.save();

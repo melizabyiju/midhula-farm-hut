@@ -48,7 +48,8 @@ export function IntroductionSection() {
             <div className="glass-panel aquatic-glow-hover group relative z-10 aspect-[4/5] overflow-hidden rounded-3xl">
               <img
                 src="/images/pond-ref.jpg"
-                alt="Natural ornamental fish pond at Midhula Farm Hut in Thrissur"
+                alt="Natural ornamental fish pond at Midhula Farm Hut in Nooluvally, Thrissur, Kerala"
+                loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04121f]/90 via-[#04121f]/15 to-transparent" />

@@ -193,7 +193,7 @@ function ProductQuickViewContent({
                 onAddToCart(item, quantity, false);
                 onClose();
               }}
-              className="flex-1 cursor-pointer rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_20px_rgba(139,243,230,0.28)] transition-transform hover:scale-[1.02] active:scale-95"
+              className="flex-1 cursor-pointer rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.02] active:scale-95"
             >
               Add to Cart · ₹{item.price * quantity}
             </button>
@@ -338,7 +338,7 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={handleResetAfterOrder}
-                  className="mt-8 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] py-3 text-sm font-semibold text-[#081c17] shadow-[0_0_24px_rgba(139,243,230,0.28)] transition-transform hover:scale-[1.01] active:scale-95"
+                  className="mt-8 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] py-3 text-sm font-semibold text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.01] active:scale-95"
                 >
                   Continue Shopping
                 </button>
@@ -487,7 +487,7 @@ export function CartDrawer({
                               onClick={() => setPaymentMethod(method)}
                               className={`cursor-pointer rounded-xl px-2 py-2 text-[11px] font-medium transition-all ${
                                 active
-                                  ? "bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] text-[#081c17] shadow-[0_0_14px_rgba(139,243,230,0.25)]"
+                                  ? "bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] text-[#081c17] shadow-[0_0_8px_rgba(139,243,230,0.12)]"
                                   : "glass-pill text-[#9abbb1] hover:text-[#f0f7f4]"
                               }`}
                             >
@@ -521,7 +521,7 @@ export function CartDrawer({
 
                   <button
                     type="submit"
-                    className="mt-4 flex w-full cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] py-3 text-sm font-semibold text-[#081c17] shadow-[0_0_24px_rgba(139,243,230,0.3)] transition-transform hover:scale-[1.01] active:scale-95"
+                    className="mt-4 flex w-full cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] py-3 text-sm font-semibold text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.15)] transition-transform hover:scale-[1.01] active:scale-95"
                   >
                     Place Order · ₹{grandTotal}
                   </button>

@@ -96,7 +96,7 @@ export function PondHero() {
           <img
             src="/images/logo.png"
             alt="Midhula Farm Hut"
-            className="h-9 w-9 shrink-0 rounded-full border border-emerald-200/35 object-contain shadow-md transition-all duration-300 group-hover:scale-105 group-hover:border-[#8bf3e6]/60 group-hover:shadow-[0_0_20px_rgba(139,243,230,0.3)] sm:h-10 sm:w-10"
+            className="h-9 w-9 shrink-0 rounded-full border border-emerald-200/35 object-contain shadow-md transition-all duration-300 group-hover:scale-105 group-hover:border-[#8bf3e6]/45 group-hover:shadow-[0_0_12px_rgba(139,243,230,0.16)] sm:h-10 sm:w-10"
           />
           <span className="whitespace-nowrap text-[11px] font-medium tracking-[0.1em] uppercase text-[#f5f3ea]/90 transition-colors duration-300 group-hover:text-white sm:text-sm sm:tracking-[0.14em]">
             midhula farm hut
@@ -161,7 +161,7 @@ export function PondHero() {
           type="button"
           onClick={handleScrollDown}
           aria-label="Scroll to Live Store"
-          className="glass-pill flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#f5f3ea]/85 shadow-[0_0_20px_rgba(139,243,230,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/60 hover:text-white hover:shadow-[0_0_24px_rgba(139,243,230,0.35)] active:scale-95"
+          className="glass-pill flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#f5f3ea]/85 shadow-[0_0_10px_rgba(139,243,230,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/45 hover:text-white hover:shadow-[0_0_14px_rgba(139,243,230,0.18)] active:scale-95"
         >
           <ChevronDown className="h-4 w-4" />
         </button>

@@ -81,7 +81,7 @@ export function Footer() {
       <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center md:gap-10">
           <div className="flex items-center gap-4">
-            <div className="glass-panel relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow-[0_0_24px_rgba(139,243,230,0.1)]">
+            <div className="glass-panel relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl shadow-[0_0_12px_rgba(139,243,230,0.06)]">
               <img
                 src="/images/logo.png"
                 alt="Midhula Farm Hut"
@@ -119,7 +119,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Midhula Farm Hut on Instagram"
-              className="glass-pill inline-flex h-11 w-11 items-center justify-center rounded-full text-[#f0f7f4] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/55 hover:text-[#8bf3e6] hover:shadow-[0_0_20px_rgba(139,243,230,0.28)] active:scale-95"
+              className="glass-pill inline-flex h-11 w-11 items-center justify-center rounded-full text-[#f0f7f4] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/45 hover:text-[#8bf3e6] hover:shadow-[0_0_12px_rgba(139,243,230,0.15)] active:scale-95"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -132,7 +132,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Midhula Farm Hut on YouTube"
-              className="glass-pill inline-flex h-11 w-11 items-center justify-center rounded-full text-[#f0f7f4] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/55 hover:text-[#8bf3e6] hover:shadow-[0_0_20px_rgba(139,243,230,0.28)] active:scale-95"
+              className="glass-pill inline-flex h-11 w-11 items-center justify-center rounded-full text-[#f0f7f4] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/45 hover:text-[#8bf3e6] hover:shadow-[0_0_12px_rgba(139,243,230,0.15)] active:scale-95"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
                 <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />

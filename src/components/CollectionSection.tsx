@@ -117,19 +117,59 @@ export function CollectionSection() {
       id="collection"
       className="relative overflow-hidden bg-[#081c17] water-texture py-16 sm:py-24 lg:py-28 border-t border-white/10"
     >
-      {/* Underwater sunlight rays & depth glow from top */}
+      {/* Underwater sunlight rays & water-surface shimmer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(ellipse_65%_55%_at_50%_0%,rgba(139,243,230,0.16)_0%,rgba(127,212,188,0.08)_38%,transparent_75%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(ellipse_46%_26%_at_50%_0%,rgba(220,252,245,0.34)_0%,rgba(139,243,230,0.14)_42%,transparent_78%)]"
       />
-      <div
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-[560px] w-[1100px] -translate-x-1/2 opacity-40 blur-2xl"
+        viewBox="0 0 1440 700"
+        preserveAspectRatio="xMidYMin slice"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[660px] w-full mix-blend-screen opacity-80"
         style={{
-          background:
-            "conic-gradient(from 180deg at 50% 0%, transparent 142deg, rgba(139,243,230,0.16) 160deg, transparent 174deg, rgba(127,212,188,0.2) 180deg, transparent 187deg, rgba(139,243,230,0.14) 202deg, transparent 220deg)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 45%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 45%, transparent 100%)",
         }}
-      />
+      >
+        <defs>
+          <filter id="water-sunray-blur" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
+          <filter id="water-sunray-crisp" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+          <linearGradient id="ray-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#d8fff6" stopOpacity="0.48" />
+            <stop offset="45%" stopColor="#8bf3e6" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#7fd4bc" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="ray-fade-soft" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ccfbf1" stopOpacity="0.28" />
+            <stop offset="55%" stopColor="#7fd4bc" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#7fd4bc" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* Soft wide underwater light shafts */}
+        <g filter="url(#water-sunray-blur)">
+          <polygon points="650,-20 710,-20 320,700 110,700" fill="url(#ray-fade-soft)" />
+          <polygon points="690,-20 755,-20 620,700 440,700" fill="url(#ray-fade-soft)" />
+          <polygon points="725,-20 795,-20 960,700 760,700" fill="url(#ray-fade-soft)" />
+          <polygon points="760,-20 820,-20 1320,700 1120,700" fill="url(#ray-fade-soft)" />
+        </g>
+
+        {/* Crisper inner sunbeams piercing into the water */}
+        <g filter="url(#water-sunray-crisp)">
+          <polygon points="675,-15 692,-15 410,680 355,680" fill="url(#ray-fade)" />
+          <polygon points="702,-15 724,-15 615,680 545,680" fill="url(#ray-fade)" />
+          <polygon points="718,-15 734,-15 745,680 695,680" fill="url(#ray-fade)" />
+          <polygon points="742,-15 764,-15 920,680 845,680" fill="url(#ray-fade)" />
+          <polygon points="768,-15 786,-15 1175,680 1110,680" fill="url(#ray-fade)" />
+        </g>
+      </svg>
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
         {/* Header + Cart trigger */}
@@ -157,7 +197,7 @@ export function CollectionSection() {
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] px-5 py-3 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_24px_rgba(139,243,230,0.28)] transition-transform hover:scale-[1.02] active:scale-95"
+            className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-5 py-3 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.02] active:scale-95"
           >
             <ShoppingCart className="h-4 w-4" />
             <span>
@@ -187,7 +227,7 @@ export function CollectionSection() {
                     <motion.span
                       layoutId="collection-active-pill"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 -z-0 rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] shadow-[0_0_22px_rgba(139,243,230,0.35)]"
+                      className="absolute inset-0 -z-0 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] shadow-[0_0_10px_rgba(139,243,230,0.16)]"
                     />
                   )}
                   <span className="relative z-10">{category}</span>
@@ -350,7 +390,7 @@ export function CollectionSection() {
                       <button
                         type="button"
                         onClick={() => handleAddToCart(item, qty)}
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] px-4 py-2.5 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_18px_rgba(139,243,230,0.25)] transition-transform hover:scale-[1.02] active:scale-95"
+                        className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-4 py-2.5 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_10px_rgba(139,243,230,0.12)] transition-transform hover:scale-[1.02] active:scale-95"
                       >
                         {isAdded ? (
                           <>
@@ -379,7 +419,7 @@ export function CollectionSection() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
             onClick={() => setIsCartOpen(true)}
-            className="fixed right-5 bottom-5 z-40 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-[#7fd4bc] to-[#8bf3e6] px-5 py-3 text-xs font-semibold text-[#081c17] shadow-[0_8px_30px_rgba(139,243,230,0.35)] transition-transform hover:scale-105 active:scale-95 sm:right-8 sm:bottom-8"
+            className="fixed right-5 bottom-5 z-40 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-5 py-3 text-xs font-semibold text-[#081c17] shadow-[0_6px_18px_rgba(139,243,230,0.18)] transition-transform hover:scale-105 active:scale-95 sm:right-8 sm:bottom-8"
           >
             <ShoppingCart className="h-4 w-4" />
             <span>

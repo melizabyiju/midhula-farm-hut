@@ -141,12 +141,12 @@ const FRAGMENT_SHADER = `
     vec3 scatterTint = vec3(0.45, 0.88, 0.78);
 
     vec3 lightRgb =
-      rayTint * (godRays * 0.17) +
-      scatterTint * (scatterHalo * 0.10) +
-      causticTint * (caustics * 0.095) +
-      rayTint * (motes * 0.075);
+      rayTint * (godRays * 0.13) +
+      scatterTint * (scatterHalo * 0.08) +
+      causticTint * (caustics * 0.075) +
+      rayTint * (motes * 0.06);
 
-    float lightEnergy = godRays * 0.17 + scatterHalo * 0.10 + caustics * 0.095 + motes * 0.075;
+    float lightEnergy = godRays * 0.13 + scatterHalo * 0.08 + caustics * 0.075 + motes * 0.06;
 
     // Premultiplied alpha output: darkens smoothly in deep zones while adding sunlit rays & caustics
     vec3 outRgb = depthColor * depthAlpha + lightRgb;

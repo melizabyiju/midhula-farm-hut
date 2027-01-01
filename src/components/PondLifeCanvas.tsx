@@ -785,24 +785,28 @@ export function PondLifeCanvas({
         let steerX = Math.cos(f.targetAngle) * 0.65;
         let steerY = Math.sin(f.targetAngle) * 0.65;
 
-        const margin = f.species === "hero-guppy" ? 135 : 95;
-        if (f.x < margin) steerX += ((margin - f.x) / margin) * 1.6;
-        else if (f.x > width - margin) steerX -= ((f.x - (width - margin)) / margin) * 1.6;
-        if (f.y < margin) steerY += ((margin - f.y) / margin) * 1.6;
-        else if (f.y > height - margin) steerY -= ((f.y - (height - margin)) / margin) * 1.6;
+        const baseMargin = f.species === "hero-guppy" ? 135 : 95;
+        const marginX = Math.min(baseMargin, width * 0.25);
+        const marginY = Math.min(baseMargin, height * 0.28);
+        if (f.x < marginX) steerX += ((marginX - f.x) / marginX) * 1.6;
+        else if (f.x > width - marginX) steerX -= ((f.x - (width - marginX)) / marginX) * 1.6;
+        if (f.y < marginY) steerY += ((marginY - f.y) / marginY) * 1.6;
+        else if (f.y > height - marginY) steerY -= ((f.y - (height - marginY)) / marginY) * 1.6;
 
-        // Smooth elliptical repulsion around central headline
-        const hCx = width * 0.5;
-        const hCy = height * 0.5;
-        const hRx = Math.min(width * 0.34, 340);
-        const hRy = Math.min(height * 0.18, 120);
-        const ex = (f.x - hCx) / hRx;
-        const ey = (f.y - hCy) / hRy;
-        const ellDist = Math.hypot(ex, ey);
-        if (ellDist < 1.15 && ellDist > 0.001) {
-          const push = (1.15 - ellDist) * 1.25;
-          steerX += (ex / ellDist) * push;
-          steerY += (ey / ellDist) * push;
+        // Smooth elliptical repulsion around central headline (for tall hero sections)
+        if (height > 360) {
+          const hCx = width * 0.5;
+          const hCy = height * 0.5;
+          const hRx = Math.min(width * 0.34, 340);
+          const hRy = Math.min(height * 0.18, 120);
+          const ex = (f.x - hCx) / hRx;
+          const ey = (f.y - hCy) / hRy;
+          const ellDist = Math.hypot(ex, ey);
+          if (ellDist < 1.15 && ellDist > 0.001) {
+            const push = (1.15 - ellDist) * 1.25;
+            steerX += (ex / ellDist) * push;
+            steerY += (ey / ellDist) * push;
+          }
         }
 
         // Smooth, proximity-scaled cursor avoidance

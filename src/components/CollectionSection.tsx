@@ -117,38 +117,38 @@ export function CollectionSection() {
       id="collection"
       className="relative overflow-hidden bg-[#081c17] water-texture py-16 sm:py-24 lg:py-28 border-t border-white/10"
     >
-      {/* Underwater sunlight rays & water-surface shimmer */}
+      {/* Mild underwater sunlight rays & water-surface shimmer */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(ellipse_46%_26%_at_50%_0%,rgba(220,252,245,0.34)_0%,rgba(139,243,230,0.14)_42%,transparent_78%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[300px] bg-[radial-gradient(ellipse_44%_24%_at_50%_0%,rgba(204,251,241,0.14)_0%,rgba(139,243,230,0.06)_44%,transparent_78%)]"
       />
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 700"
         preserveAspectRatio="xMidYMin slice"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[660px] w-full mix-blend-screen opacity-80"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[500px] w-full mix-blend-screen opacity-35"
         style={{
           WebkitMaskImage:
-            "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 45%, transparent 100%)",
+            "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 45%, transparent 100%)",
           maskImage:
-            "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 45%, transparent 100%)",
+            "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 45%, transparent 100%)",
         }}
       >
         <defs>
           <filter id="water-sunray-blur" x="-15%" y="-15%" width="130%" height="130%">
-            <feGaussianBlur stdDeviation="14" />
+            <feGaussianBlur stdDeviation="16" />
           </filter>
           <filter id="water-sunray-crisp" x="-10%" y="-10%" width="120%" height="120%">
-            <feGaussianBlur stdDeviation="5" />
+            <feGaussianBlur stdDeviation="6" />
           </filter>
           <linearGradient id="ray-fade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#d8fff6" stopOpacity="0.48" />
-            <stop offset="45%" stopColor="#8bf3e6" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#d8fff6" stopOpacity="0.28" />
+            <stop offset="45%" stopColor="#8bf3e6" stopOpacity="0.09" />
             <stop offset="100%" stopColor="#7fd4bc" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="ray-fade-soft" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ccfbf1" stopOpacity="0.28" />
-            <stop offset="55%" stopColor="#7fd4bc" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="#ccfbf1" stopOpacity="0.16" />
+            <stop offset="55%" stopColor="#7fd4bc" stopOpacity="0.05" />
             <stop offset="100%" stopColor="#7fd4bc" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -171,24 +171,24 @@ export function CollectionSection() {
         </g>
       </svg>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header + Cart trigger */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.65 }}
-          className="flex flex-col items-center justify-between gap-6 md:flex-row md:items-end"
+          className="flex flex-col items-center justify-between gap-5 md:flex-row md:items-end md:gap-6"
         >
           <div className="max-w-2xl text-center md:text-left">
             <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#8bf3e6]">
               Our Collection
             </p>
-            <h2 className="mt-3 font-serif text-4xl font-medium tracking-tight text-[#f0f7f4] sm:text-5xl">
+            <h2 className="mt-2.5 font-serif text-3xl font-medium tracking-tight text-[#f0f7f4] sm:mt-3 sm:text-5xl">
               Curated Aquatic{" "}
               <span className="italic text-[#7fd4bc]">Companions</span>
             </h2>
-            <p className="mt-3 text-base text-[#9abbb1] sm:text-lg">
+            <p className="mt-2.5 text-sm text-[#9abbb1] sm:mt-3 sm:text-lg">
               Farm-bred ornamental fish and freshwater invertebrates raised in
               Thrissur.
             </p>
@@ -197,7 +197,7 @@ export function CollectionSection() {
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-5 py-3 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.02] active:scale-95"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-5 py-3 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.02] active:scale-95 sm:w-auto"
           >
             <ShoppingCart className="h-4 w-4" />
             <span>
@@ -208,8 +208,8 @@ export function CollectionSection() {
         </motion.div>
 
         {/* Category filter pills + search & stock toggle */}
-        <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+        <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0 lg:justify-start">
             {CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
               return (
@@ -217,7 +217,7 @@ export function CollectionSection() {
                   key={category}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`relative cursor-pointer rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors duration-300 active:scale-95 ${
+                  className={`relative shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-colors duration-300 active:scale-95 ${
                     isActive
                       ? "border border-transparent text-[#081c17]"
                       : "glass-pill text-[#9abbb1] hover:border-[#8bf3e6]/45 hover:text-[#f0f7f4]"
@@ -236,16 +236,16 @@ export function CollectionSection() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2.5 lg:justify-end">
-            <div className="glass-pill flex items-center gap-2 rounded-full px-3.5 py-2">
-              <Search className="h-3.5 w-3.5 text-[#8bf3e6]" />
+          <div className="flex w-full items-center gap-2 sm:w-auto sm:justify-center lg:justify-end">
+            <div className="glass-pill flex min-w-0 flex-1 items-center gap-2 rounded-full px-3.5 py-2 sm:flex-initial">
+              <Search className="h-3.5 w-3.5 shrink-0 text-[#8bf3e6]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search species..."
                 aria-label="Search fish species"
-                className="w-36 bg-transparent text-xs text-[#f0f7f4] placeholder-[#9abbb1]/60 outline-none sm:w-44"
+                className="w-full min-w-0 bg-transparent text-xs text-[#f0f7f4] placeholder-[#9abbb1]/60 outline-none sm:w-44"
               />
             </div>
 
@@ -253,7 +253,7 @@ export function CollectionSection() {
               type="button"
               onClick={() => setInStockOnly((v) => !v)}
               aria-pressed={inStockOnly}
-              className={`glass-pill inline-flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+              className={`glass-pill inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
                 inStockOnly
                   ? "border-[#7fd4bc]/70 text-[#7fd4bc]"
                   : "text-[#9abbb1] hover:text-[#f0f7f4]"
@@ -333,39 +333,39 @@ export function CollectionSection() {
                     </span>
                   </button>
 
-                  <div className="relative flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div className="relative flex flex-1 flex-col justify-between p-4 sm:p-6">
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-xs italic tracking-wide text-[#8bf3e6]/85">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs italic tracking-wide text-[#8bf3e6]/85">
                             {item.subtitle}
                           </p>
                           <button
                             type="button"
                             onClick={() => setQuickViewItem(item)}
-                            className="mt-1 cursor-pointer text-left font-serif text-2xl font-medium text-[#f0f7f4] transition-colors duration-300 group-hover:text-white"
+                            className="mt-1 cursor-pointer text-left font-serif text-xl font-medium text-[#f0f7f4] transition-colors duration-300 group-hover:text-white sm:text-2xl"
                           >
                             {item.title}
                           </button>
                         </div>
-                        <div className="text-right">
-                          <p className="text-lg font-semibold text-[#7fd4bc]">
+                        <div className="shrink-0 text-right">
+                          <p className="whitespace-nowrap text-base font-semibold text-[#7fd4bc] sm:text-lg">
                             ₹{item.price}
                           </p>
-                          <p className="text-[11px] text-[#9abbb1]">
+                          <p className="whitespace-nowrap text-[11px] text-[#9abbb1]">
                             / {item.unitLabel}
                           </p>
                         </div>
                       </div>
 
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#9abbb1]">
+                      <p className="mt-2 text-xs leading-relaxed text-[#9abbb1] sm:mt-2.5 sm:text-sm">
                         {item.description}
                       </p>
                     </div>
 
                     {/* Clean Cart Controls */}
-                    <div className="mt-5 flex items-center gap-2.5 border-t border-white/10 pt-4">
-                      <div className="glass-pill inline-flex items-center rounded-full px-1.5 py-1">
+                    <div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3.5 sm:mt-5 sm:gap-2.5 sm:pt-4">
+                      <div className="glass-pill inline-flex shrink-0 items-center rounded-full px-1 py-1 sm:px-1.5">
                         <button
                           type="button"
                           onClick={() => setCardQty(item.id, qty - 1)}
@@ -374,7 +374,7 @@ export function CollectionSection() {
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="w-7 text-center text-xs font-medium text-[#f0f7f4]">
+                        <span className="w-6 text-center text-xs font-medium text-[#f0f7f4] sm:w-7">
                           {qty}
                         </span>
                         <button
@@ -390,7 +390,7 @@ export function CollectionSection() {
                       <button
                         type="button"
                         onClick={() => handleAddToCart(item, qty)}
-                        className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-4 py-2.5 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_10px_rgba(139,243,230,0.12)] transition-transform hover:scale-[1.02] active:scale-95"
+                        className="flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-3 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-[#081c17] shadow-[0_0_10px_rgba(139,243,230,0.12)] transition-transform hover:scale-[1.02] active:scale-95 sm:px-4"
                       >
                         {isAdded ? (
                           <>

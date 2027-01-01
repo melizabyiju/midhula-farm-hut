@@ -83,7 +83,7 @@ function ProductQuickViewContent({
         exit={{ opacity: 0, scale: 0.96, y: 12 }}
         transition={{ type: "spring", stiffness: 320, damping: 28 }}
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel relative grid w-full max-w-2xl grid-cols-1 overflow-hidden rounded-3xl border border-[#7fd4bc]/25 md:grid-cols-12"
+        className="glass-panel relative grid max-h-[90dvh] w-full max-w-2xl grid-cols-1 overflow-y-auto rounded-3xl border border-[#7fd4bc]/25 md:grid-cols-12 md:overflow-hidden"
       >
         <button
           type="button"
@@ -164,39 +164,41 @@ function ProductQuickViewContent({
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div className="glass-pill inline-flex items-center rounded-full px-2 py-1">
+          <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:flex-1">
+              <div className="glass-pill inline-flex shrink-0 items-center rounded-full px-2 py-1">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#9abbb1] transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span className="w-8 text-center text-sm font-medium text-[#f0f7f4]">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                  aria-label="Increase quantity"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#9abbb1] transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#9abbb1] transition-colors hover:bg-white/10 hover:text-white"
+                onClick={() => {
+                  onAddToCart(item, quantity, false);
+                  onClose();
+                }}
+                className="flex-1 cursor-pointer rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-4 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.02] active:scale-95 sm:px-5"
               >
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <span className="w-8 text-center text-sm font-medium text-[#f0f7f4]">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                aria-label="Increase quantity"
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#9abbb1] transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <Plus className="h-3.5 w-3.5" />
+                Add to Cart · ₹{item.price * quantity}
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onAddToCart(item, quantity, false);
-                onClose();
-              }}
-              className="flex-1 cursor-pointer rounded-full bg-gradient-to-r from-[#6fc4ad] to-[#7bdcd0] px-5 py-2.5 text-xs font-semibold tracking-wide text-[#081c17] shadow-[0_0_12px_rgba(139,243,230,0.14)] transition-transform hover:scale-[1.02] active:scale-95"
-            >
-              Add to Cart · ₹{item.price * quantity}
-            </button>
 
             <button
               type="button"
@@ -204,7 +206,7 @@ function ProductQuickViewContent({
                 onAddToCart(item, quantity, true);
                 onClose();
               }}
-              className="glass-pill cursor-pointer rounded-full px-5 py-2.5 text-xs font-medium text-[#f0f7f4] transition-colors hover:border-[#8bf3e6]/55 hover:text-[#8bf3e6]"
+              className="glass-pill w-full cursor-pointer rounded-full px-5 py-2.5 text-xs font-medium text-[#f0f7f4] transition-colors hover:border-[#8bf3e6]/55 hover:text-[#8bf3e6] sm:w-auto"
             >
               Buy Now
             </button>

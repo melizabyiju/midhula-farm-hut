@@ -95,7 +95,7 @@ export default function RootLayout({
       className={`${playfair.variable} ${dmSans.variable} h-full scroll-smooth antialiased`}
     >
       <head>
-        <link rel="preload" as="image" href="/images/pond-water-bg.jpg" />
+        <link rel="preload" as="image" href="/images/pond-water-bg.jpg" fetchPriority="high" />
         <link rel="preload" as="image" href="/images/fish-guppy.png" />
         <link rel="preload" as="image" href="/images/fish-platy.png" />
         <link rel="preload" as="image" href="/images/lily-pad.png" />

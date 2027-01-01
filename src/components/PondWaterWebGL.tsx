@@ -119,11 +119,11 @@ const FRAGMENT_SHADER = `
     vec2 distortedUv = clamp(bgUv + rippleOffset + gentleDrift + parallax * 0.45, 0.002, 0.998);
 
     vec3 water;
-    if (u_hasTex > 0.5) {
-      water = texture2D(u_bgTex, distortedUv).rgb * 0.92;
-    } else {
-      water = vec3(0.016, 0.095, 0.075);
+    if (u_hasTex < 0.5) {
+      gl_FragColor = vec4(0.0);
+      return;
     }
+    water = texture2D(u_bgTex, distortedUv).rgb * 0.92;
 
     // Two-depth parallax Voronoi caustics (deep bed + upper water plane)
     vec2 refractUv = aspectUv + rippleOffset * 3.5;
@@ -171,14 +171,16 @@ export function PondWaterWebGL({
   startTimeRef,
 }: PondWaterWebGLProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bgImgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const gl = canvas.getContext("webgl", {
-      alpha: false,
+      alpha: true,
       antialias: false,
+      premultipliedAlpha: true,
       powerPreference: "high-performance",
     });
     if (!gl) return;
@@ -252,22 +254,36 @@ export function PondWaterWebGL({
     let texH = 1080;
 
     let isDisposed = false;
-    const img = new Image();
-    img.src = "/images/pond-water-bg.jpg";
-    img.onload = () => {
-      if (isDisposed) return;
-      texW = img.naturalWidth || 1920;
-      texH = img.naturalHeight || 1080;
+    const uploadTexture = (imageEl: HTMLImageElement) => {
+      if (isDisposed || !imageEl.naturalWidth) return;
+      texW = imageEl.naturalWidth || 1920;
+      texH = imageEl.naturalHeight || 1080;
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imageEl);
       hasTex = 1;
     };
 
+    const img = bgImgRef.current || new Image();
+    if (!bgImgRef.current) {
+      img.src = "/images/pond-water-bg.jpg";
+    }
+    const handleImgLoad = () => uploadTexture(img);
+
+    if (img.complete && img.naturalWidth > 0) {
+      uploadTexture(img);
+    } else {
+      img.addEventListener("load", handleImgLoad);
+    }
+
+    gl.clearColor(0, 0, 0, 0);
+
     const resize = () => {
       const parent = canvas.parentElement;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.floor((parent?.clientWidth || window.innerWidth) * dpr);
-      const h = Math.floor((parent?.clientHeight || window.innerHeight) * dpr);
+      const isMobile = window.innerWidth < 768;
+      const maxDpr = isMobile ? 1.0 : 1.25;
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const w = Math.max(1, Math.floor((parent?.clientWidth || window.innerWidth) * dpr));
+      const h = Math.max(1, Math.floor((parent?.clientHeight || window.innerHeight) * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -283,32 +299,35 @@ export function PondWaterWebGL({
     const rippleData = new Float32Array(12 * 4);
 
     const render = (now: number) => {
-      const baseTime = startTimeRef?.current || localStartTime;
-      const t = (now - baseTime) * 0.001;
-      gl.uniform1f(timeLoc, t);
-      gl.uniform2f(resLoc, canvas.width, canvas.height);
-      gl.uniform2f(texSizeLoc, texW, texH);
-      gl.uniform2f(ptrLoc, pointerNormRef.current.x, pointerNormRef.current.y);
-      gl.uniform1f(hasTexLoc, hasTex);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.uniform1i(bgTexLoc, 0);
+      if (!document.hidden) {
+        const baseTime = startTimeRef?.current || localStartTime;
+        const t = (now - baseTime) * 0.001;
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(timeLoc, t);
+        gl.uniform2f(resLoc, canvas.width, canvas.height);
+        gl.uniform2f(texSizeLoc, texW, texH);
+        gl.uniform2f(ptrLoc, pointerNormRef.current.x, pointerNormRef.current.y);
+        gl.uniform1f(hasTexLoc, hasTex);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.uniform1i(bgTexLoc, 0);
 
-      const active = ripplesRef.current;
-      for (let i = 0; i < 12; i++) {
-        const r = active[i];
-        if (r && t - r.time >= 0 && t - r.time < 2.8) {
-          rippleData[i * 4 + 0] = r.x;
-          rippleData[i * 4 + 1] = r.y;
-          rippleData[i * 4 + 2] = r.time;
-          rippleData[i * 4 + 3] = r.strength;
-        } else {
-          rippleData[i * 4 + 3] = 0;
+        const active = ripplesRef.current;
+        for (let i = 0; i < 12; i++) {
+          const r = active[i];
+          if (r && t - r.time >= 0 && t - r.time < 2.8) {
+            rippleData[i * 4 + 0] = r.x;
+            rippleData[i * 4 + 1] = r.y;
+            rippleData[i * 4 + 2] = r.time;
+            rippleData[i * 4 + 3] = r.strength;
+          } else {
+            rippleData[i * 4 + 3] = 0;
+          }
         }
-      }
-      gl.uniform4fv(ripplesLoc, rippleData);
+        gl.uniform4fv(ripplesLoc, rippleData);
 
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
       rafId = requestAnimationFrame(render);
     };
 
@@ -316,7 +335,7 @@ export function PondWaterWebGL({
 
     return () => {
       isDisposed = true;
-      img.onload = null;
+      img.removeEventListener("load", handleImgLoad);
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       gl.deleteTexture(texture);
@@ -333,8 +352,11 @@ export function PondWaterWebGL({
       className="pointer-events-none absolute inset-0 overflow-hidden bg-[#041813]"
     >
       <img
+        ref={bgImgRef}
         src="/images/pond-water-bg.jpg"
         alt=""
+        fetchPriority="high"
+        decoding="sync"
         className="h-full w-full object-cover opacity-90"
       />
       <canvas

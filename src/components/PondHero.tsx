@@ -3,6 +3,7 @@
 import React, { useRef, useCallback, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
 import { PondWaterWebGL, type WaterRipple } from "./PondWaterWebGL";
+import { PondDepthLayer } from "./PondDepthLayer";
 import { PondLifeCanvas } from "./PondLifeCanvas";
 import { PondLilyPads } from "./PondLilyPads";
 
@@ -57,9 +58,9 @@ export function PondHero() {
   );
 
   const handleScrollDown = useCallback(() => {
-    const introEl = document.getElementById("introduction");
-    if (introEl) {
-      introEl.scrollIntoView({ behavior: "smooth" });
+    const collectionEl = document.getElementById("collection");
+    if (collectionEl) {
+      collectionEl.scrollIntoView({ behavior: "smooth" });
     } else {
       window.scrollBy({ top: window.innerHeight, behavior: "smooth" });
     }
@@ -73,6 +74,11 @@ export function PondHero() {
     >
       <PondWaterWebGL
         ripplesRef={ripplesRef}
+        pointerNormRef={pointerNormRef}
+        startTimeRef={startTimeRef}
+      />
+
+      <PondDepthLayer
         pointerNormRef={pointerNormRef}
         startTimeRef={startTimeRef}
       />
@@ -101,7 +107,7 @@ export function PondHero() {
           aria-label="Primary"
           className="glass-pill hidden items-center gap-7 rounded-full px-6 py-2 text-sm tracking-wide text-[#f5f3ea]/80 shadow-[0_8px_28px_rgba(0,0,0,0.28)] sm:flex"
         >
-          <a href="#introduction" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
+          <a href="#" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
             home
           </a>
           <a href="#collection" className="relative py-0.5 transition-colors duration-300 hover:text-[#8bf3e6]">
@@ -154,7 +160,7 @@ export function PondHero() {
         <button
           type="button"
           onClick={handleScrollDown}
-          aria-label="Scroll to Introduction"
+          aria-label="Scroll to Live Store"
           className="glass-pill flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#f5f3ea]/85 shadow-[0_0_20px_rgba(139,243,230,0.16)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8bf3e6]/60 hover:text-white hover:shadow-[0_0_24px_rgba(139,243,230,0.35)] active:scale-95"
         >
           <ChevronDown className="h-4 w-4" />

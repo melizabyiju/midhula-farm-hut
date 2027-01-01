@@ -128,17 +128,21 @@ export function PondHero() {
       </header>
 
       <div className="pointer-events-none relative z-10 mx-auto max-w-4xl px-6 text-center">
-        <h1 className="font-serif text-4xl font-normal leading-[1.06] tracking-[-0.015em] text-[#f7f4eb] drop-shadow-[0_6px_28px_rgba(4,20,15,0.7)] sm:text-6xl md:text-7xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-44 w-[340px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(3,22,17,0.48)_0%,rgba(3,22,17,0)_72%)] sm:h-56 sm:w-[680px]"
+        />
+        <h1 className="font-serif text-4xl font-medium leading-[1.12] tracking-[-0.015em] text-[#f4faf7] [text-shadow:0_3px_22px_rgba(2,16,12,0.78),0_1px_4px_rgba(0,0,0,0.45)] sm:text-6xl md:text-7xl">
           A Little World of{" "}
           <span className="italic text-[#e6f4ea]">Aquatic Wonders.</span>
         </h1>
       </div>
 
       <div className="pointer-events-none absolute bottom-6 left-5 z-10 pr-16 sm:bottom-10 sm:left-10 sm:pr-0">
-        <p className="font-serif text-lg italic tracking-wide text-[#f5f3ea]/95 drop-shadow-[0_2px_12px_rgba(4,18,19,0.75)] sm:text-xl">
+        <p className="font-serif text-lg font-medium italic tracking-wide text-[#f4faf7]/95 [text-shadow:0_2px_12px_rgba(2,16,12,0.78)] sm:text-xl">
           Nooluvally, Thrissur · Kerala
         </p>
-        <p className="mt-0.5 text-xs tracking-wide text-emerald-100/75 drop-shadow-[0_2px_8px_rgba(4,18,19,0.75)]">
+        <p className="mt-0.5 text-xs tracking-wide text-emerald-50/90 [text-shadow:0_1px_8px_rgba(2,16,12,0.78)]">
           Ornamental guppies, platies &amp; aquatic life.
         </p>
       </div>

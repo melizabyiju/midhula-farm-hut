@@ -707,6 +707,7 @@ export function PondLifeCanvas({
       ctx.translate(f.x + depthGap * 0.55, f.y + depthGap);
       ctx.rotate(f.angle);
       ctx.scale(leapScale * 0.98, leapScale * 0.98);
+      ctx.globalAlpha = f.species === "hero-guppy" ? 0.12 : 0.14;
       drawSpriteFish(f, s, true);
       ctx.restore();
 
